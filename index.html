@@ -1,0 +1,1676 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a4a66">
+<title>Painel da Viagem – Bahia</title>
+<meta name="description" content="Painel de viagem para o celular: contagem regressiva, mala, passagens com QR Code e guia do dia do voo. Um arquivo HTML só, que abre sem internet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   ESTILOS
+   Cores ficam em variáveis (:root). Modo escuro: automático pelo sistema
+   ou escolhido no botão do topo (data-tema="claro" | "escuro").
+   ===================================================================== */
+:root{
+  --bg:#eef7f7; --card:#ffffff; --ink:#0f2f3c; --muted:#4a6673; --line:#d8e7ec;
+  --primary:#0a7490; --primary-ink:#ffffff; --sec-bg:#e1f2f5; --coral:#c63d22;
+  --bar:#d7eaef; --barfill:linear-gradient(90deg,#12a4b5,#2fc4a0);
+  --warn-bg:#fff2dc; --warn-ink:#5e3b00; --warn-line:#f0c274;
+  --late-bg:#fde6e1; --late-ink:#8a2614; --late-line:#e9a79b;
+  --sand:#fbf1dc; --focus:#c25100; --shadow:0 4px 16px rgba(10,60,80,.09);
+  --top-a:#0a4a66; --top-b:#0f8090; --sol:#ffc94a;
+  --hero-bg:linear-gradient(135deg,#ffeccb,#ffd2aa); --hero-ink:#3b1d0c; --hero-acc:#b0341a; --hero-flat:#ffe0b8; --hero-box:rgba(255,255,255,.6);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]){
+    --bg:#09171e; --card:#102531; --ink:#e6f2f6; --muted:#a6bec9; --line:#24424f;
+    --primary:#5ec4e6; --primary-ink:#06222c; --sec-bg:#1a3744; --coral:#ff9d78;
+    --bar:#23404c; --barfill:linear-gradient(90deg,#3cc4d6,#5fe0b8);
+    --warn-bg:#3a2d10; --warn-ink:#ffdca6; --warn-line:#6b5420;
+    --late-bg:#3d1b16; --late-ink:#ffb9aa; --late-line:#7a3a30;
+    --sand:#1c2a2e; --focus:#ffb066; --shadow:none;
+    --top-a:#08303f; --top-b:#0b5560; --sol:#ffc94a;
+    --hero-bg:linear-gradient(135deg,#3b2c26,#4b2f30); --hero-ink:#ffe8d4; --hero-acc:#ff9d78; --hero-flat:#3f2c2a; --hero-box:rgba(255,255,255,.08);
+  }
+}
+:root[data-tema="escuro"]{
+  --bg:#09171e; --card:#102531; --ink:#e6f2f6; --muted:#a6bec9; --line:#24424f;
+    --primary:#5ec4e6; --primary-ink:#06222c; --sec-bg:#1a3744; --coral:#ff9d78;
+    --bar:#23404c; --barfill:linear-gradient(90deg,#3cc4d6,#5fe0b8);
+    --warn-bg:#3a2d10; --warn-ink:#ffdca6; --warn-line:#6b5420;
+    --late-bg:#3d1b16; --late-ink:#ffb9aa; --late-line:#7a3a30;
+    --sand:#1c2a2e; --focus:#ffb066; --shadow:none;
+    --top-a:#08303f; --top-b:#0b5560; --sol:#ffc94a;
+    --hero-bg:linear-gradient(135deg,#3b2c26,#4b2f30); --hero-ink:#ffe8d4; --hero-acc:#ff9d78; --hero-flat:#3f2c2a; --hero-box:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:1.25rem;margin-bottom:.5rem}
+h3{font-size:1.08rem}
+p{margin:.3rem 0}
+ul{margin:.3rem 0;padding-left:1.2rem}
+li{margin:.2rem 0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:var(--primary-ink);padding:.6rem 1rem;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* Topo com cena de praia */
+.topo{position:relative;overflow:hidden;color:#fff;background:linear-gradient(150deg,var(--top-a),var(--top-b))}
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--bg);z-index:1}
+.cena{position:absolute;inset:0;width:100%;height:100%}
+.topo-int{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  max-width:680px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 64px}
+.topo h1{font-size:1.4rem;font-weight:900;letter-spacing:.03em}
+@media (max-width:380px){.topo h1{font-size:1.2rem}.sub{font-size:.82rem}}
+.sub{font-size:.88rem;margin:4px 0 0;opacity:.95}
+.btn-tema{flex:none;min-width:48px;min-height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;font-size:1.2rem}
+main{max-width:680px;margin:0 auto;padding:0 16px 16px;position:relative;z-index:2}
+.hero{margin-top:-30px}
+main:focus{outline:none}
+
+/* Cartões */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 16px;box-shadow:var(--shadow)}
+.card.areia{background:var(--sand)}
+.sec-t{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 4px 8px;font-weight:800}
+
+/* Hero: contagem */
+.hero{background:var(--hero-bg);color:var(--hero-ink);border:0;text-align:center;padding:22px 16px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,var(--sol) 0 38%,rgba(255,201,74,.0) 70%);opacity:.65;pointer-events:none}
+.hero .big{font-size:5rem;font-weight:900;line-height:1;color:var(--hero-acc);letter-spacing:-.03em}
+.hero .rot{font-size:1.15rem;font-weight:700;margin-top:2px}
+.hero .peq{font-size:.95rem;margin-top:8px}
+.hero .prox{background:var(--hero-box);border-radius:14px;padding:10px 14px;margin-top:12px;text-align:left;font-size:.98rem;position:relative;z-index:1}
+.rota{display:flex;list-style:none;padding:0;margin:18px 0 4px;position:relative;z-index:1}
+.rota li{flex:1;margin:0;position:relative;text-align:center;font-size:.8rem;line-height:1.25}
+.rota li::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:3px;background:var(--hero-acc);opacity:.3}
+.rota li:first-child::before{display:none}
+.rota .pt{display:block;width:19px;height:19px;border-radius:50%;margin:0 auto 6px;background:var(--hero-flat);border:3px solid var(--hero-acc);position:relative;z-index:1}
+.rota .feito .pt{background:var(--hero-acc)}
+.rota .agora .pt{background:#fff;box-shadow:0 0 0 5px rgba(198,61,34,.25)}
+.rota b{display:block;font-size:.88rem}
+.rota small{opacity:.85;font-size:.76rem}
+@media (max-width:430px){.rota small{font-size:.69rem}}
+
+/* Passagens (estilo ticket) */
+.tickets{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:thin}
+.ticket{flex:0 0 90%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;box-shadow:var(--shadow);position:relative}
+.ticket.onibus{border-top:6px solid #e8914a}
+.ticket.voo{border-top:6px solid var(--primary)}
+.t-top{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.t-top strong{color:var(--ink);letter-spacing:0}
+.t-rota{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.t-rota>div:not(.meio){flex:1;min-width:0}
+.t-rota .dir{text-align:right}
+.t-rota b{display:block;font-size:2rem;line-height:1.05;letter-spacing:.02em}
+.t-rota .cid{font-size:1.08rem;line-height:1.15;letter-spacing:0}
+.t-rota span{display:block;color:var(--muted);font-size:.82rem}
+.t-rota em{display:block;font-style:normal;font-weight:800;font-size:1.15rem;color:var(--primary);margin-top:2px}
+.meio{flex:none;width:44px;text-align:center;color:var(--primary);font-size:1.3rem;position:relative}
+.meio::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--line);z-index:0}
+.meio span{position:relative;background:var(--card);padding:0 4px;display:inline-block;z-index:1;font-size:1.3rem;color:var(--primary)}
+.t-corte{border-top:2px dashed var(--line);margin:10px -17px;position:relative}
+.t-corte::before,.t-corte::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.t-corte::before{left:-11px}.t-corte::after{right:-11px}
+.t-info{display:flex;gap:6px 14px;flex-wrap:wrap;font-weight:700;font-size:.95rem}
+.t-info small{display:block;color:var(--muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.dica-desliza{font-size:.82rem;color:var(--muted);margin:-6px 4px 8px}
+
+/* Barras de progresso */
+.barra{height:12px;background:var(--bar);border-radius:99px;overflow:hidden}
+.barra>span{display:block;height:100%;background:var(--barfill);border-radius:99px;transition:width .25s}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cab h3,.cab h2{display:flex;align-items:center;gap:10px;margin:0}
+.cab .n{color:var(--muted);font-size:.92rem;font-weight:700;white-space:nowrap}
+
+/* Botões (alvos grandes, uso com uma mão) */
+button,.btn{font:inherit;cursor:pointer}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:2px solid var(--primary);background:var(--primary);color:var(--primary-ink);font-weight:700}
+.btn.sec{background:transparent;color:var(--primary)}
+.btn.perigo{background:var(--late-ink);border-color:var(--late-ink);color:var(--late-bg)}
+.ic{min-width:48px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--sec-bg);color:var(--ink);font-size:1.2rem;font-weight:800}
+
+/* Filtros */
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.filtros button{min-height:48px;padding:0 16px;border-radius:99px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-weight:700}
+.filtros button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+
+/* Itens de lista */
+.lista{list-style:none;padding:0;margin:10px 0 0}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.menu{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px 40px}
+.chk{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:none;margin:0;border-radius:50%;border:2px solid var(--primary);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--primary)}
+.chk input:checked::after{content:"";width:7px;height:13px;border:solid var(--primary-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk .t{flex:1}
+.item.ok .t{text-decoration:line-through;color:var(--muted)}
+.item.atrasada{background:var(--late-bg);border-radius:12px;padding-left:8px;border-top-color:transparent}
+.item.edicao,.item.remover{gap:8px;padding:8px 0}
+.item.remover>span{flex:1 1 100%}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.txt,.campo input{font:inherit;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.txt:focus,.campo input:focus{border-color:var(--primary)}
+.item.edicao .txt{flex:1 1 100%}
+.novo{display:flex;gap:8px;margin-top:12px}
+.novo .txt{flex:1}
+.tag{display:inline-block;font-size:.74rem;font-weight:800;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.tag.atraso{background:var(--late-ink);color:var(--late-bg)}
+.tag.agora{background:var(--primary);color:var(--primary-ink)}
+
+/* Fases */
+.fase{border-left:8px solid var(--line)}
+.fase.atual{border-left-color:var(--primary);box-shadow:0 6px 22px rgba(10,116,144,.20)}
+.fase.passada{opacity:.93}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-size:.95rem;font-weight:800}
+.periodo{color:var(--muted);font-size:.92rem}
+
+/* Avisos */
+.aviso{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.aviso strong{display:block}
+.aviso-storage{background:var(--late-bg);color:var(--late-ink);padding:10px 16px;text-align:center;font-size:.92rem;position:relative;z-index:3}
+.aviso-exemplo{max-width:680px;margin:6px auto 14px;padding:0 20px;color:var(--muted);font-size:.84rem;line-height:1.45}
+.aviso-exemplo:not([hidden]) ~ main .hero{margin-top:0}
+
+/* Roteiro */
+.roteiro{list-style:none;padding:0;margin:10px 0 0;border-left:3px solid var(--line);margin-left:8px}
+.roteiro li{position:relative;padding:2px 0 14px 20px;margin:0}
+.roteiro li::before{content:"";position:absolute;left:-10px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--primary);border:4px solid var(--card)}
+.roteiro .quando{font-weight:800;color:var(--primary)}
+.roteiro .det{color:var(--muted);font-size:.95rem}
+
+/* Campos */
+.campo{display:block;margin:12px 0}
+.campo span{display:block;font-weight:700;margin-bottom:4px}
+.campo small{color:var(--muted)}
+
+/* Sanfonas */
+details.sanfona{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:0 0 12px;box-shadow:var(--shadow)}
+details.sanfona>summary{list-style:none;cursor:pointer;min-height:60px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:800;border-radius:22px}
+details.sanfona>summary::-webkit-details-marker{display:none}
+details.sanfona>summary::after{content:"＋";margin-left:auto;font-size:1.3rem;color:var(--primary)}
+details.sanfona[open]>summary::after{content:"－"}
+.quando-s{display:block;font-weight:500;font-size:.88rem;color:var(--muted)}
+.corpo{padding:0 18px 16px}
+.corpo h4{margin:14px 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--primary)}
+.corpo .errado{background:var(--late-bg);color:var(--late-ink);border-radius:14px;padding:6px 14px 10px;margin-top:12px}
+.corpo .errado h4{color:var(--late-ink)}
+.corpo .mao{background:var(--sec-bg);border-radius:14px;padding:6px 14px 10px;margin-top:12px}
+h3.grupo{margin:24px 4px 10px;font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800}
+
+/* Gastos */
+.gasto{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
+.gasto:first-child{border-top:0}
+.gasto .nome{flex:1}
+.gasto input{width:118px;min-height:48px;text-align:right;font:inherit;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.total{display:flex;justify-content:space-between;font-size:1.25rem;font-weight:900;border-top:2px dashed var(--line);margin-top:10px;padding-top:12px}
+
+/* Barra de abas flutuante */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.abas-int{pointer-events:auto;display:flex;gap:4px;max-width:656px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 10px 30px rgba(8,40,55,.2)}
+.aba{flex:1;min-height:62px;border:0;border-radius:22px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;font-weight:800}
+.aba svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aba[aria-selected="true"]{background:var(--sec-bg);color:var(--primary)}
+a{color:var(--primary);font-weight:700}
+.plano{padding:12px 0;border-top:1px solid var(--line)}
+.plano:first-of-type{border-top:0}
+.plano small{display:block;color:var(--muted);font-size:.88rem}
+#add-corpo{padding:18px}
+#add-corpo h2{font-size:1.15rem}
+.chip.peq{min-height:44px;padding:0 12px;font-size:.92rem}
+.cal-mes{font-weight:800;margin:2px 0 8px}
+.cal-sem,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-sem span{text-align:center;font-size:.76rem;font-weight:800;color:var(--muted);text-transform:uppercase}
+.cal{margin-top:4px}
+.cal .dia{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:1rem;padding:2px}
+.cal .dia .mini{font-size:.9rem;line-height:1;height:14px}
+.cal .dia .pts{display:flex;gap:3px;height:8px;align-items:center}
+.cal .dia .pts i{width:8px;height:8px;border-radius:50%;display:block}
+.p1{background:var(--coral)}.p2{background:var(--barfill);background:#12a4b5}.p3{background:var(--muted);opacity:.55}
+.cal .dia.hoje{border:2px solid var(--primary)}
+.cal .dia[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.cal .dia[aria-pressed="true"] .p1{background:#fff}.cal .dia[aria-pressed="true"] .p2{background:#bff}
+.cal .dia:disabled{opacity:.28;cursor:default}
+.cal-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin:10px 0 4px}
+.cal-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.cal-det{border-top:2px dashed var(--line);margin-top:12px;padding-top:12px}
+.cal-det h3{margin-bottom:6px}
+.cal-det h4{margin:12px 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--primary)}
+.cal-det .vazio{color:var(--muted)}
+.plano.alerta{background:var(--late-bg);border-radius:14px;padding-left:10px;padding-right:10px;border-top-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.chip{min-height:48px;padding:0 16px;border-radius:99px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-weight:700}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.bt-qr{width:100%;margin-top:12px}
+.selo{display:inline-block;background:var(--hero-box);color:var(--hero-ink);border-radius:99px;padding:6px 14px;font-size:.88rem;font-weight:800;margin-bottom:10px;position:relative;z-index:1}
+dialog{border:0;border-radius:24px;padding:0;width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(5,20,28,.72)}
+#qr-corpo{padding:18px;text-align:center}
+#qr-corpo h2{font-size:1.15rem;margin-bottom:4px}
+.qr-moldura{background:#fff;border-radius:18px;padding:16px;margin:12px auto;width:fit-content;max-width:100%}
+.qr-moldura img{display:block;width:min(70vw,340px);height:auto;max-width:100%}
+.qr-moldura img.pix{image-rendering:pixelated}
+.qr-cod{font-size:1.25rem;font-weight:800;letter-spacing:.08em}
+.qr-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.rodape{color:var(--muted);font-size:.9rem;text-align:center;margin:22px 0}
+/* =====================================================================
+   IDENTIDADE VISUAL v2 — "Entardecer na Bahia"
+   Oceano profundo + coral do pôr do sol + areia quente.
+   Sobrescreve os tokens acima; para ajustar a paleta, mexa só aqui.
+   ===================================================================== */
+:root{
+  --bg:#fbf4e8; --card:#fffdf8; --ink:#0b2a36; --muted:#4d6470; --line:#eadfcb;
+  --primary:#0a7488; --sec-bg:#e3f1f0; --coral:#cf4527;
+  --sand:#fbecd0; --shadow:0 1px 2px rgba(11,42,54,.06),0 8px 24px rgba(11,42,54,.08);
+  --top-a:#042f45; --top-b:#0a7488;
+  --hero-bg:linear-gradient(160deg,#ffe9c4 0%,#ffcfa0 55%,#ffb98a 100%); --hero-ink:#3a1a0b; --hero-acc:#b02f15;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Plus Jakarta Sans",ui-rounded,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]){--bg:#071419; --card:#0e232d; --line:#1f3d4a; --sand:#1b2a2b; --top-a:#052534; --top-b:#0a5260}
+}
+:root[data-tema="escuro"]{--bg:#071419; --card:#0e232d; --line:#1f3d4a; --sand:#1b2a2b; --top-a:#052534; --top-b:#0a5260}
+
+body{font-family:var(--f-body);font-size:17px;
+  background:var(--bg) radial-gradient(900px 420px at 100% 0,rgba(255,170,90,.10),transparent 60%) no-repeat}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em}
+.ico{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+
+/* Topo */
+.topo{background:linear-gradient(165deg,var(--top-a),var(--top-b) 78%)}
+.topo h1{font-size:1.65rem;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.sub{font-weight:600;opacity:.92}
+.btn-tema{backdrop-filter:blur(6px);transition:background .2s,transform .15s}
+.btn-tema:hover{background:rgba(255,255,255,.28)}
+.btn-tema:active{transform:scale(.94)}
+
+/* Cartões e títulos de seção */
+.card{border-radius:24px}
+.sec-t{display:flex;align-items:center;gap:10px;color:var(--primary);font-family:var(--f-body)}
+.sec-t::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.card h2{display:flex;align-items:center;gap:8px}
+
+/* Hero: pôr do sol */
+.hero{border-radius:28px;box-shadow:0 10px 30px rgba(207,69,39,.18)}
+.hero::after{right:-40px;top:-44px;width:180px;height:180px;opacity:.8}
+.hero .big{font-family:var(--f-display);font-weight:800;font-size:5.6rem;letter-spacing:-.04em;
+  background:linear-gradient(180deg,#d4401f,#9c2a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .rot{font-family:var(--f-display);font-weight:600;font-size:1.2rem}
+.hero .prox{border:1px solid rgba(255,255,255,.55)}
+.selo{background:var(--hero-box);border:1px solid rgba(176,47,21,.25);color:var(--hero-ink)}
+.rota .agora .pt{animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 9px rgba(198,61,34,.08)}}
+
+/* Passagens: cartão de embarque */
+.ticket{border-radius:24px;padding:16px 18px 14px;border-top-width:0;overflow:hidden}
+.ticket::before{content:"";position:absolute;inset:0 0 auto 0;height:8px}
+.ticket.voo::before{background:linear-gradient(90deg,#0a7488,#35c1b0)}
+.ticket.onibus::before{background:linear-gradient(90deg,#e8683c,#ffb35c)}
+.ticket>*{position:relative}
+.t-top{margin-top:6px}
+.t-rota b{font-family:var(--f-display);font-weight:800}
+.t-rota .cid{font-family:var(--f-display);font-weight:700}
+.meio span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sec-bg);padding:0}
+.meio .ico{width:20px;height:20px}
+.ticket.onibus .meio span{background:#ffe6d2;color:#b8431c}
+.t-info>div{background:var(--bg);border-radius:12px;padding:6px 12px}
+
+/* Botões, chips e controles */
+.btn,.chip,.filtros button,.ic{transition:background .18s,color .18s,transform .12s,box-shadow .18s}
+.btn:active,.chip:active,.filtros button:active,.aba:active{transform:scale(.97)}
+.btn{box-shadow:0 4px 12px rgba(10,116,136,.25)}
+.btn.sec{box-shadow:none}
+.barra{height:14px}
+.barra>span{box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.fase.atual{box-shadow:0 8px 26px rgba(10,116,136,.22)}
+.num{font-family:var(--f-display)}
+.roteiro li::before{box-shadow:0 0 0 3px var(--sec-bg)}
+.roteiro .quando{font-family:var(--f-display)}
+.total{font-family:var(--f-display)}
+
+/* Barra de abas */
+.abas-int{border-radius:30px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 12px 32px rgba(4,47,69,.22)}
+.aba{transition:background .2s,color .2s}
+.aba[aria-selected="true"]{background:linear-gradient(180deg,var(--sec-bg),color-mix(in srgb,var(--sec-bg) 70%,var(--primary)));color:var(--primary)}
+.aba[aria-selected="true"] svg{stroke-width:2.2}
+
+/* Título centralizado */
+.topo-int{position:relative;justify-content:center;text-align:center;padding:calc(26px + env(safe-area-inset-top)) 64px 70px}
+.topo-int .btn-tema{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top))}
+.kicker{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ffe2a8;margin-bottom:6px}
+.topo h1{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.05;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+  background:linear-gradient(180deg,#ffffff 30%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.3))}
+.sub{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);font-size:.85rem}
+@media (max-width:380px){.topo h1{font-size:1.7rem}.topo-int{padding-left:56px;padding-right:56px}}
+.rodape{font-family:var(--f-display);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="topo">
+  <svg class="cena" viewBox="0 0 400 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#04283a" stop-opacity="0"/>
+        <stop offset=".62" stop-color="#e8683c" stop-opacity=".28"/>
+        <stop offset="1" stop-color="#ffb35c" stop-opacity=".55"/>
+      </linearGradient>
+      <radialGradient id="sol-g" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#fff2c2"/><stop offset=".45" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff8a4c" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="170" fill="url(#ceu)"/>
+    <circle cx="346" cy="92" r="64" fill="url(#sol-g)" opacity=".55"/>
+    <circle cx="346" cy="92" r="19" fill="#ffd978"/>
+    <path d="M0 112C60 102 120 122 200 112S340 102 400 114V170H0Z" fill="#fff" opacity=".1"/>
+    <path d="M0 128C70 116 130 142 210 128S350 118 400 132V170H0Z" fill="#fff" opacity=".16"/>
+    <g fill="none" stroke="#04283a" stroke-linecap="round" opacity=".55">
+      <path d="M52 156C54 130 62 108 76 84" stroke-width="3.4"/>
+      <path d="M76 84C60 74 44 78 34 90M76 84C66 68 52 64 38 68M76 84C82 66 96 58 112 62M76 84C90 78 106 82 116 94M76 84C74 72 78 60 86 52" stroke-width="2.6"/>
+    </g>
+    <path d="M0 150C80 136 140 162 220 148S350 140 400 154V170H0Z" fill="var(--bg)"/>
+  </svg>
+  <div class="topo-int">
+    <div>
+      <span class="kicker">Painel da viagem · Bahia</span>
+      <h1 id="titulo">Painel da Viagem</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <button id="btn-tema" class="btn-tema" data-acao="tema" aria-label="Alternar entre modo claro e escuro" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></button>
+  </div>
+</header>
+<div id="aviso-storage" class="aviso-storage" role="status" hidden>
+  Não consegui salvar neste navegador (modo privado ou armazenamento bloqueado). O progresso vale só até fechar esta página.
+</div>
+
+<div id="aviso-exemplo" class="aviso-exemplo" role="note" hidden>
+  <strong>Dados de exemplo.</strong> Pessoas, reservas e datas são inventadas. O que você marcar fica salvo só neste navegador.
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="painel" role="tabpanel"></div>
+  <noscript><div class="card">Este painel precisa de JavaScript ativado para funcionar.</div></noscript>
+</main>
+
+<dialog id="dlg-qr" aria-labelledby="qr-titulo"><div id="qr-corpo"></div></dialog>
+<dialog id="dlg-add" aria-labelledby="add-titulo"><div id="add-corpo"></div></dialog>
+<input type="file" id="arq-qr" accept="image/*" hidden>
+
+<nav class="abas" aria-label="Seções do painel">
+  <div class="abas-int" id="abas" role="tablist"></div>
+</nav>
+
+<script>
+/* Aberta direto da pasta do computador, a página usa os dados de verdade (meus-dados.js), se o arquivo existir. */
+if(location.protocol === "file:") document.write('<script src="meus-dados.js"><\/script>');
+</script>
+<script>
+"use strict";
+
+/* =====================================================================
+   1) DADOS DA VIAGEM
+   Os dados de verdade ficam em meus-dados.js, que não vai para o GitHub. Sem esse arquivo (no site é sempre
+   assim), valem os de exemplo daqui: pessoas, empresas, códigos e datas inventados.
+   Datas no formato AAAA-MM-DD. Deixe "" no que não souber ainda.
+   ===================================================================== */
+const MEUS = window.MEUS_DADOS || null;
+
+function dadosDeExemplo(){
+  // O voo cai sempre no primeiro domingo a 8 dias ou mais de hoje: a contagem nunca acaba.
+  let voo = addDias(hojeISO(), 8);
+  while(dataISO(voo).getDay() !== 0) voo = addDias(voo, 1);
+  const onibus = addDias(voo, -2), volta = addDias(voo, 3);
+  return {
+    viajante: "Caio",
+    tituloViagem: "Confra do Time",        // nome que aparece no topo do painel
+    tipoViagem: "Confraternização",
+    pagoPelaEmpresa: true,
+
+    // Compromissos antes da viagem. status: "a-marcar" | "marcado" | "feito"
+    // Com "data" = dia fixo. Sem "data" = você escolhe o dia no app (de 4 dias antes do voo até o dia do ônibus).
+    agenda: [
+      { id:"dentista", titulo:"Dentista", data:addDias(voo, -6), status:"marcado" },
+      { id:"barbeiro", titulo:"Barbeiro às 15h", data:"", status:"a-marcar" }
+    ],
+    pessoas: 1,
+    observacoes: "",
+
+    // Datas
+    dataOnibus: onibus,
+    dataVoo:    voo,                       // a contagem usa esta data
+    dataVolta:  volta,
+
+    // Pessoas e lugares
+    amigoAnfitriao: "Rafa",                // quem recebe você na cidade do ônibus
+    cidadeOnibus:   "Campinas",
+    cidadeOnibusCurta: "",                 // opcional: nome curto para a linha da rota
+    cidadeCasa:     "Poços de Caldas (MG)",
+
+    // Carona até o aeroporto
+    carona: { quem: "Bia", detalhe: "colega de trabalho" },
+    trajetoAeroportoMin: 90,               // tempo estimado do trajeto
+    antecedenciaAeroportoMin: 120,         // chegar ao aeroporto com esta antecedência
+
+    // Volta: carona do aeroporto, uma noite na casa de um amigo e ônibus para casa no dia seguinte
+    volta: {
+      carona: "Bia", anfitriao: "Téo",
+      dataOnibus: addDias(volta, 1),
+      passagem: "Comprar perto da data ou no dia (sem compra antecipada)"
+    },
+
+    // Ônibus de ida
+    onibus: {
+      empresa: "Viação Serrana", origem: "Poços de Caldas", destino: "Campinas",
+      data: onibus, saida: "14:00", chegada: "17:30",
+      assento: "Executivo", poltrona: "12", plataforma: "A3", codigo: "000000000"
+    },
+
+    // Passagem aérea
+    companhia: "Brisa Linhas Aéreas",
+    codigoReserva: "ABC123",
+    tarifa: "LIGHT",
+    voos: [
+      { rotulo:"Ida",   numero:"BZ 1234", data:voo,
+        origem:"Guarulhos (GRU) · Terminal 2", destino:"Salvador (SSA)", saida:"09:40", chegada:"11:55" },
+      { rotulo:"Volta", numero:"BZ 1235", data:volta,
+        origem:"Salvador (SSA)", destino:"Guarulhos (GRU) · Terminal 2", saida:"17:10", chegada:"19:40" }
+    ],
+
+    // Resort
+    resort: "Praia Clara Resort",
+    cidadeResort: "Litoral norte da Bahia",
+    resortSite: "",
+
+    // Anotações do roteiro já preenchidas (opcional). Chaves = ids em CONTEUDO.campos
+    campos: {}
+  };
+}
+const CONFIG = MEUS ? MEUS.config : dadosDeExemplo();
+
+/* QR Code do ônibus. Fica dentro do arquivo para abrir mesmo sem internet. O de exemplo leva a este repositório. */
+const QR_ONIBUS = MEUS ? MEUS.qrOnibus : "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAABTElEQVRYw+2Y0Q3DIAxET2KAjMTqjMQASK7tA5Q0zf9VCrJU4scHdi/GBPY8Bl74Ql2IGHUcFgaUHs9FFfqv9YqjudsnYekUhd23Xz0Iy4mbRyYOPZSR6f8LaBlEsaYOUybMfbh/aEgIYvmW3d9PIbhHZP2x9qlAzJLm6kAWueYmC7l9FmMuLFcNSUFqxLfviQ917+WS0IxpxqoZdkq8HETkO0LJYkx3lYWuC54YZRaPi4bUIPJA5j8QYWVkpgrTF4UtWh6fRyhNFrKFHFHeKmvbSSZyECHkeWh4ELl2NxFyMB2VKcexOiBZ6Kfc0ba0U9FNFtKd6sBgwegoqpAjUm7Tbg2aEGQ7Gfnu8yZ0rX1akK16nsngu1i++3gluLa/YjrLRBRmpzO79QF92HLCNgImC/lpZLWTuF0spOC6YjLZ8y2Uhe+nyxf+G/wAcI4h1bB0P9oAAAAASUVORK5CYII=";
+
+/* =====================================================================
+   2) CONTEUDO — TODAS AS LISTAS E TEXTOS (edite à vontade)
+   Dicas:
+   - Texto simples entre aspas = um item. Cada item precisa ser único
+     dentro da sua categoria/fase.
+   - Itens da mala podem ser {t:"Texto", onde:"desp"} para começar na mala despachada.
+   - Marcadores substituídos automaticamente:
+     {ONIBUS_DATA} {CARONA} {SAIDA_SUG} {RESORT} {ONIBUS_HORA} {ONIBUS_EMPRESA} {POLTRONA} {PLATAFORMA} {VOO_DATA} {VOLTA_DATA} {VOO_HORA} {VOLTA_SAIDA} {VOLTA_HORA} (chegada em GRU)
+     {RESERVA} {AMIGO} {CIDADE_ONIBUS} {CASA} {COMPANHIA} {CIA} (nome curto) {ORIGEM} (de onde sai o ônibus) {VOO_NUM} {CHEGADA_IDA}
+   ===================================================================== */
+const CONTEUDO = {
+
+  /* ---- Pontos de atenção (aparecem na aba Contagem) ---- */
+  avisos: [
+    { titulo:"Seus dados já estão com a empresa",
+      texto:"A viagem é cortesia da empresa e ela cuida da reserva. Sua parte é chegar ao aeroporto de Guarulhos e embarcar. Vale só perguntar ao organizador quem recebe você em Salvador e como é o transfer até o {RESORT}." },
+    { titulo:"Sua tarifa é LIGHT: sem mala despachada incluída",
+      texto:"O recibo da passagem mostra 0 bagagens despachadas. Planeje levar só bagagem de mão (confirme medidas e peso com a sua companhia aérea) ou veja com a {CIA} quanto custa despachar uma mala. Quanto antes decidir, melhor." },
+    { titulo:"O voo sai de Guarulhos (GRU), não de {CIDADE_ONIBUS}",
+      texto:"Na manhã de {VOO_DATA}, o voo sai às {VOO_HORA} do Terminal 2 de Guarulhos. Defina e reserve com antecedência como ir de {CIDADE_ONIBUS} até lá (ônibus, transfer ou carro) e a que horas sair." },
+    { titulo:"Assento ainda não confirmado",
+      texto:"O recibo mostra assento “não confirmado”. Faça o check-in online e confirme ou escolha o assento (confirme com a sua companhia aérea quando o check-in abre e se a escolha é cobrada)." },
+    { titulo:"Documento com foto original",
+      texto:"O recibo pede identificação clara no check-in e informa que a companhia pode pedir o cartão usado na compra. Leve documento oficial com foto (confirme na companhia aérea quais são aceitos) e tenha o cartão da compra à mão." },
+    { titulo:"Volta definida: carona até {CIDADE_ONIBUS} e ônibus no dia seguinte",
+      texto:"Você chega em Guarulhos às {VOLTA_HORA} de {VOLTA_DATA}. {CARONA_VOLTA} dá carona até {CIDADE_ONIBUS}, você dorme na casa do {AMIGO_VOLTA} e pega o ônibus para {CASA} em {VOLTA_ONIBUS_DATA}. A passagem de ônibus será comprada perto da data ou no dia, então confirme com {CARONA_VOLTA} o horário de saída do aeroporto e combine com o {AMIGO_VOLTA} a chegada à noite." }
+  ],
+
+  /* ---- Roteiro resumido (gerado a partir do CONFIG) ---- */
+  roteiro: () => {
+    const [ida, volta] = CONFIG.voos;
+    return [
+      { data: CONFIG.dataOnibus, titulo:"Ônibus {ONIBUS_EMPRESA} · {ORIGEM} → {CIDADE_ONIBUS}", det:"Saída às {ONIBUS_HORA} · poltrona {POLTRONA} ({ASSENTO}) · plataforma {PLATAFORMA}. Noite na casa do amigo {AMIGO}." },
+      { data: addDias(CONFIG.dataOnibus,1), titulo:"Dia em {CIDADE_ONIBUS}", det:"Descansar e deixar tudo pronto para o voo." },
+      { data: ida.data, titulo:`Voo ${ida.numero} · GRU → Salvador`, det:`Saída ${ida.saida} (${ida.origem}) · chegada ${ida.chegada} · reserva {RESERVA}` },
+      { data: volta.data, titulo:`Voo ${volta.numero} · Salvador → GRU`, det:`Saída ${volta.saida} · chegada ${volta.chegada} em Guarulhos` },
+      { data: volta.data, titulo:"Guarulhos → {CIDADE_ONIBUS} (carona com {CARONA_VOLTA})", det:"Noite na casa do {AMIGO_VOLTA}." },
+      { data: CONFIG.volta.dataOnibus, titulo:"Ônibus {CIDADE_ONIBUS} → {CASA}", det:"Passagem comprada perto da data ou no dia, caso mude de ideia sobre voltar na quinta." }
+    ];
+  },
+
+  /* ---- Sugestões rápidas para "Adicionar compromisso" ---- */
+  sugestoes: ["Farmácia","Banco","Mercado","Lavar roupas","Fazer a mala","Reunião no trabalho","Consulta médica","Resolver pendência"],
+
+  /* ---- Plano do trajeto (escolhas de um toque; "padrao" = posição da opção inicial) ---- */
+  plano: [
+    { id:"idaGru", titulo:"De {CIDADE_ONIBUS} até Guarulhos (domingo)",
+      opcoes:["Carona com {CARONA}","Ônibus","Carro de aplicativo","Ainda não sei"], padrao:0,
+      dica:"Seu voo sai de Guarulhos às {VOO_HORA}." },
+    { id:"horaSaida", titulo:"Horário de saída de {CIDADE_ONIBUS} no domingo",
+      opcoes:["Já combinado","Falta combinar"], padrao:1,
+      dica:"Sugestão: sair por volta das {SAIDA_SUG}. Conta chegar ao aeroporto cerca de 2 h antes e um trajeto de cerca de 1h30; confirme com {CARONA}." },
+    { id:"transferIda", titulo:"Transfer Salvador → resort",
+      opcoes:["A empresa cuida","Preciso confirmar"], padrao:0,
+      dica:"Seus dados já estão com a empresa." },
+    { id:"transferVolta", titulo:"Transfer resort → aeroporto de Salvador ({VOLTA_DATA})",
+      opcoes:["A empresa cuida","Preciso confirmar"], padrao:0,
+      dica:"O voo sai às {VOLTA_SAIDA}." },
+    { id:"voltaCasa", titulo:"De Guarulhos para {CASA} ({VOLTA_DATA})",
+      opcoes:["Carona com {CARONA_VOLTA} até {CIDADE_ONIBUS}, ônibus no dia seguinte","Outro plano"], padrao:0,
+      dica:"Você chega em Guarulhos às {VOLTA_HORA}. Dorme na casa do {AMIGO_VOLTA} e volta de ônibus em {VOLTA_ONIBUS_DATA}." },
+    { id:"passagemVolta", titulo:"Passagem de ônibus {CIDADE_ONIBUS} → {CASA}",
+      opcoes:["Comprar perto da data ou no dia","Já comprei"], padrao:0,
+      dica:"Sem pressa: só compre quando tiver certeza de que volta na quinta." }
+  ],
+
+  /* ---- Mala (checklist). Tarifa LIGHT: tudo começa como "bagagem de mão". ---- */
+  mala: [
+    { id:"doc", nome:"Documentos e dinheiro", itens:[
+      "Documento oficial com foto (original)",
+      "Cartão de embarque no celular (e captura de tela)",
+      "Passagem de ônibus com QR Code (no celular)",
+      "Voucher e reserva do resort (digital e, se possível, impresso)",
+      "Cartão de crédito e de débito",
+      "Cartão usado na compra da passagem aérea",
+      "Dinheiro em espécie (notas pequenas para gorjetas e imprevistos)",
+      "Comprovante do transfer, se contratado"
+    ]},
+    { id:"roupa", nome:"Roupas", itens:[
+      "Camisetas leves",
+      "Bermudas ou shorts",
+      "Roupa um pouco mais arrumada para jantar (confirme o estilo com o resort)",
+      "Roupa para a programação da confraternização (confirme com o organizador)",
+      "Roupa íntima e meias",
+      "Pijama",
+      "Casaco leve (ônibus e avião podem ter ar-condicionado forte)",
+      "Calçado confortável para o dia da viagem",
+      "Chinelo ou sandália",
+      "Boné ou chapéu"
+    ]},
+    { id:"praia", nome:"Praia e piscina", itens:[
+      "Roupa de banho (2)",
+      "Protetor solar (frasco pequeno; confirme a regra de líquidos)",
+      "Óculos de sol",
+      "Canga ou toalha de praia (veja se o resort fornece toalhas)",
+      "Sacola para roupa molhada",
+      "Capinha impermeável para o celular",
+      "Repelente (frasco pequeno)",
+      "Garrafa de água reutilizável (vazia na segurança)"
+    ]},
+    { id:"higiene", nome:"Higiene e saúde", itens:[
+      "Escova e pasta de dente",
+      "Desodorante",
+      "Shampoo e condicionador (pequenos; veja se o resort oferece)",
+      "Hidratante ou pós-sol",
+      "Protetor labial com proteção solar",
+      "Lenços umedecidos e álcool em gel pequeno",
+      "Itens de barbear e pente",
+      "Protetor auricular e máscara de dormir"
+    ]},
+    { id:"remedios", nome:"Remédios", itens:[
+      "Remédios que você já usa (na embalagem original)",
+      "Kit básico que você costuma usar (analgésico, enjoo, alergia) — confirme com seu médico ou farmacêutico",
+      "Curativos",
+      "Receitas ou lista dos seus remédios"
+    ]},
+    { id:"eletro", nome:"Eletrônicos e carregadores", itens:[
+      "Celular",
+      "Carregador e cabo do celular",
+      "Power bank carregado (na bagagem de mão; confirme as regras com a companhia aérea)",
+      "Fones de ouvido",
+      "Músicas, séries ou livros baixados para usar sem internet"
+    ]},
+    { id:"mao", nome:"Bagagem de mão (o que fica fácil de pegar)", itens:[
+      "Carteira, documento e celular em local de fácil acesso",
+      "Caneta",
+      "Lanche leve",
+      "Troca de roupa leve",
+      "Remédios essenciais",
+      "Casaco leve à mão"
+    ]},
+    { id:"resort", nome:"Extras do resort", itens:[
+      "Chinelo de piscina",
+      "Bolsa pequena para a praia ou piscina",
+      "Protetor solar reserva (também dá para comprar lá)",
+      "Carregador portátil para o dia na praia",
+      "Dinheiro separado para gorjetas e extras"
+    ]}
+  ],
+
+  /* ---- Fases da contagem regressiva ----
+     de/ate = dias antes do voo. Tarefa atrasada = ainda não feita depois do "ate".
+     Datas aproximadas: 14→10 dias, 9→4, 3→2 (inclui o dia do ônibus), véspera. */
+  fases: [
+    { id:"f1", titulo:"14 a 10 dias antes", de:14, ate:10, tarefas:[
+      "Pedir ao organizador da empresa o voucher e a confirmação da reserva no {RESORT} (datas, quarto, o que está incluso)",
+      "Perguntar ao organizador se há programação da confraternização (horários, encontros, roupa) e quem é o contato no resort",
+      "Conferir se o documento com foto está em bom estado e dentro da validade",
+      "Conferir as regras de bagagem de mão e de despacho da sua companhia aérea (tarifa LIGHT)",
+      "Definir como ir de {CIDADE_ONIBUS} a Guarulhos no domingo cedo e a que horas sair",
+      "Combinar com {AMIGO} a hospedagem de sexta e o horário de saída no domingo",
+      "Confirmar com a empresa o transfer Salvador → resort (ida) e resort → aeroporto (volta, voo às {VOLTA_SAIDA}): está incluso e quem organiza?",
+      "Confirmar com {CARONA_VOLTA} a carona de Guarulhos até {CIDADE_ONIBUS} na volta (chegada às {VOLTA_HORA}) e com o {AMIGO_VOLTA} a hospedagem",
+      "Confirmar com a {ONIBUS_EMPRESA} a antecedência para chegar à rodoviária e as regras de bagagem do ônibus"
+    ]},
+    { id:"f2", titulo:"9 a 4 dias antes", de:9, ate:4, tarefas:[
+      "Avisar o banco sobre a viagem (cartões usados fora de casa)",
+      "Salvar o cartão de embarque do ônibus (QR Code) no celular e tirar uma captura de tela",
+      "Reservar e confirmar o transporte {CIDADE_ONIBUS} → Guarulhos",
+      "Reconfirmar com o resort a chegada, o horário de check-in e o transfer",
+      "Ver os horários do ônibus {CIDADE_ONIBUS} → {CASA} de {VOLTA_ONIBUS_DATA} (a passagem só será comprada perto da data ou no dia)",
+      "Ver a previsão do tempo de {CIDADE_ONIBUS} e de Salvador",
+      "Separar dinheiro em espécie e conferir o limite dos cartões",
+      "Comprar o que faltar (protetor solar, repelente, itens pequenos de higiene)",
+      "Montar a mala de mão de teste: tudo cabe e fica dentro das regras da companhia?"
+    ]},
+    { id:"f3", titulo:"3 a 2 dias antes", de:3, ate:2, tarefas:[
+      "Fazer a mala final e conferir a lista da aba Mala",
+      "Carregar celular e power bank",
+      "Baixar músicas, séries ou livros para o ônibus e o voo",
+      "Fazer o check-in online da {CIA} e confirmar o assento (confirme na companhia quando abre)",
+      "Dia do ônibus ({ONIBUS_DATA}): chegar à rodoviária de {ORIGEM} com folga para o ônibus das {ONIBUS_HORA} (plataforma {PLATAFORMA})",
+      "Avisar uma pessoa de confiança sobre seu roteiro e horários"
+    ]},
+    { id:"f4", titulo:"Véspera", de:1, ate:1, tarefas:[
+      "Baixar o cartão de embarque e fazer uma captura de tela",
+      "Conferir se o voo continua no horário (app ou site da {CIA})",
+      "Combinar o horário de acordar e de sair de {CIDADE_ONIBUS}, com folga",
+      "Deixar documento, cartão de embarque, carteira e celular num lugar só",
+      "Separar a roupa do dia do voo",
+      "Conferir os líquidos da bagagem de mão (frascos pequenos; confirme a regra do aeroporto)",
+      "Carregar celular e power bank durante a noite",
+      "Programar dois alarmes e dormir cedo"
+    ]}
+  ],
+
+  /* ---- Guia do dia do voo ---- */
+  guia: {
+    antes: [
+      { id:"onibus", titulo:"Ônibus {ORIGEM} → {CIDADE_ONIBUS}", quando:"{ONIBUS_DATA}, saída às {ONIBUS_HORA}",
+        fazer:[
+          "Chegue à rodoviária de {ORIGEM} com folga antes das {ONIBUS_HORA} (confirme com a {ONIBUS_EMPRESA} a antecedência recomendada).",
+          "Seu embarque: plataforma {PLATAFORMA}, poltrona {POLTRONA} ({ASSENTO}). Confira no painel, pois a plataforma pode mudar.",
+          "Deixe o cartão de embarque (QR Code) aberto no celular, com captura de tela caso fique sem sinal.",
+          "Avise {AMIGO} do seu horário de chegada."],
+        mao:["Documento com foto","Celular, carregador e power bank","Água, lanche e casaco leve"],
+        erros:[
+          "Deixar o bilhete só no e-mail, sem captura de tela.",
+          "Chegar em cima da hora na rodoviária.",
+          "Guardar documento e celular na mala do bagageiro."],
+        errado:[
+          "Ônibus atrasado ou cancelado: fale com a empresa no guichê ou no telefone e peça remarcação.",
+          "Perdeu o ônibus: procure o guichê da empresa imediatamente e avise {AMIGO}."] },
+      { id:"sabado", titulo:"Dia em {CIDADE_ONIBUS}: preparar o voo", quando:"Véspera do voo",
+        fazer:[
+          "Conferir o cartão de embarque, o horário do voo e o transporte até Guarulhos.",
+          "Deixar a mala pronta, a roupa do voo separada e o celular carregando.",
+          "Jantar leve e dormir cedo."],
+        mao:["Documento, cartão de embarque e carteira num só lugar"],
+        erros:[
+          "Virar a noite e acordar cansado no dia do voo.",
+          "Deixar a mala para fazer de manhã."],
+        errado:[
+          "Mudança no horário do voo: veja o app ou site da {CIA} e ajuste a saída de {CIDADE_ONIBUS}."] }
+    ],
+    voo: [
+      { id:"sair", titulo:"Sair de casa ({CIDADE_ONIBUS})", quando:"{VOO_DATA}, cedo",
+        fazer:[
+          "Saia com folga: o voo sai às {VOO_HORA} de Guarulhos, Terminal 2.",
+          "Em geral, chegue ao aeroporto com cerca de 2 horas de antecedência (confirme com a sua companhia aérea).",
+          "O trajeto até Guarulhos varia com o trânsito e com o transporte escolhido: confirme o tempo e some uma folga."],
+        mao:["Documento com foto original","Cartão de embarque no celular","Carteira, cartões e dinheiro","Celular carregado e power bank"],
+        erros:[
+          "Sair em cima da hora achando que dá tempo.",
+          "Esquecer o documento ou deixá-lo na mala.",
+          "Confiar só na internet para abrir o cartão de embarque (tenha captura de tela)."],
+        errado:[
+          "Transporte atrasou: ligue na hora para a empresa e, se preciso, procure um plano B (carro de aplicativo ou outro horário).",
+          "Voo mudou de horário: veja o app ou site da {CIA} e avise quem está com você."] },
+      { id:"chegar", titulo:"Chegar ao aeroporto", quando:"Cerca de 2h antes do voo",
+        fazer:[
+          "Vá ao Terminal 2 de Guarulhos.",
+          "Procure no painel o voo {VOO_NUM}, destino Salvador, e veja se há balcão ou portão indicado.",
+          "Se já fez o check-in online e não tem mala para despachar, normalmente pode seguir para a segurança (confirme com a {CIA})."],
+        mao:["Documento","Cartão de embarque","Cartão da compra da passagem (podem pedir)"],
+        erros:[
+          "Ir ao terminal errado (confira que é o Terminal 2).",
+          "Entrar na fila de despacho sem precisar."],
+        errado:[
+          "Não achou o balcão: pergunte a um funcionário da companhia ou do aeroporto, sem vergonha.",
+          "Voo atrasado: acompanhe o painel e o app da {CIA}; peça informações no balcão da companhia."] },
+      { id:"despachar", titulo:"Despachar mala (se tiver)", quando:"Antes da segurança",
+        fazer:[
+          "Pela tarifa LIGHT, o recibo mostra 0 bagagens despachadas. Se decidir despachar, será cobrado à parte (confirme com a {CIA}).",
+          "Se for só bagagem de mão, confirme medidas e peso com a companhia antes de sair de casa.",
+          "Se despachar: guarde a etiqueta da mala e tire uma foto dela."],
+        mao:["Documento, carteira, remédios, eletrônicos e power bank (nunca na mala despachada)"],
+        erros:[
+          "Colocar no despacho itens que devem ir na mão (remédios, power bank, objetos de valor).",
+          "Descobrir no aeroporto que a mão está acima do tamanho permitido."],
+        errado:[
+          "Mala de mão acima do limite: a companhia pode cobrar para despachar. Veja o valor no balcão.",
+          "Mala extraviada (se despachou): vá ao balcão da companhia antes de sair do aeroporto e registre a reclamação, com a etiqueta e o cartão de embarque."] },
+      { id:"seguranca", titulo:"Controle de segurança", quando:"Antes do embarque",
+        fazer:[
+          "Apresente o cartão de embarque e o documento.",
+          "Siga as instruções dos agentes para separar eletrônicos, casaco, cinto e objetos de metal.",
+          "Líquidos, power bank e outros itens têm regras: confirme com a companhia e o aeroporto."],
+        mao:["Bolsa com os itens que você precisa tirar fácil","Garrafa vazia para encher depois da segurança"],
+        erros:[
+          "Levar líquidos grandes na mão.",
+          "Esquecer objetos nas bandejas ao pegar as coisas com pressa.",
+          "Deixar o celular ou a carteira no bolso do casaco que vai na bandeja."],
+        errado:[
+          "Item barrado: o agente explica as opções (despachar, descartar ou devolver). Mantenha a calma.",
+          "Esqueceu algo nas bandejas: avise imediatamente um funcionário da segurança."] },
+      { id:"portao", titulo:"Achar o portão", quando:"Depois da segurança",
+        fazer:[
+          "Veja nos painéis o portão do voo {VOO_NUM} e vá até lá com tempo.",
+          "Confirme o portão de novo mais perto do embarque; portões podem mudar.",
+          "Aproveite para ir ao banheiro, encher a garrafa e comer algo leve."],
+        mao:["Cartão de embarque e documento à mão"],
+        erros:[
+          "Achar que o portão nunca muda.",
+          "Se distrair longe do portão e perder o embarque.",
+          "Ficar sem acompanhar os avisos sonoros e o painel."],
+        errado:[
+          "Portão mudou: siga o novo, com calma, e pergunte a qualquer funcionário.",
+          "Voo atrasado: fique de olho no painel e no app. Peça orientação à companhia sobre alimentação e informações."] },
+      { id:"embarque", titulo:"Embarque", quando:"Cerca de 30 a 40 min antes (confirme)",
+        fazer:[
+          "Entre na fila quando chamarem o seu grupo ou fila.",
+          "Mostre o cartão de embarque e o documento, se pedirem.",
+          "Guarde a mala de mão no compartimento e deixe a bolsa pequena embaixo do assento da frente."],
+        mao:["Fones, casaco, remédios e celular na bolsa pequena"],
+        erros:[
+          "Guardar documento ou celular no compartimento superior.",
+          "Ocupar o assento errado (confira o número no cartão de embarque)."],
+        errado:[
+          "Assento ocupado: avise a tripulação com educação.",
+          "Compartimento cheio: peça ajuda à tripulação para acomodar a mala."] },
+      { id:"voo", titulo:"Durante o voo", quando:"Cerca de 2h15 de voo",
+        fazer:[
+          "Afivele o cinto e mantenha-o afivelado sempre que estiver sentado.",
+          "Siga as orientações de segurança da tripulação.",
+          "Coloque o celular em modo avião, beba água e levante-se para andar quando o sinal permitir."],
+        mao:["Fones, livro ou série baixada","Água","Casaco leve"],
+        erros:[
+          "Levantar com o sinal de cinto aceso.",
+          "Não beber água.",
+          "Esperar demais para pedir ajuda: a tripulação está lá para isso."],
+        errado:[
+          "Turbulência: é comum e incômoda, mas o avião é preparado para ela. Mantenha o cinto e respire devagar.",
+          "Mal-estar: avise a tripulação."] },
+      { id:"desembarque", titulo:"Desembarque em Salvador", quando:"Chegada prevista às {CHEGADA_IDA}",
+        fazer:[
+          "Espere o sinal de cinto apagar e a liberação da tripulação.",
+          "Confira se não esqueceu nada no assento e no compartimento.",
+          "Siga as placas de saída e retire o modo avião."],
+        mao:["Documento","Celular","Bolsa pequena"],
+        erros:[
+          "Ficar em pé no corredor antes do sinal.",
+          "Esquecer casaco ou fones no assento."],
+        errado:[
+          "Esqueceu algo no avião: avise um funcionário da companhia ainda no aeroporto."] },
+      { id:"bagagem", titulo:"Retirada de bagagem", quando:"Apenas se despachou mala",
+        fazer:[
+          "Se levou só bagagem de mão, esta etapa pode ser pulada.",
+          "Se despachou, procure a esteira indicada para o seu voo.",
+          "Confira a etiqueta antes de sair com a mala."],
+        mao:["Etiqueta da mala","Cartão de embarque"],
+        erros:[
+          "Pegar a mala de outra pessoa parecida.",
+          "Sair sem conferir se a mala chegou."],
+        errado:[
+          "Mala não apareceu: não saia do aeroporto. Vá ao balcão da companhia, registre o extravio com a etiqueta e peça o protocolo e o prazo.",
+          "Mala danificada: registre na hora, com fotos."] },
+      { id:"transfer", titulo:"Transfer até o resort", quando:"Depois da chegada",
+        fazer:[
+          "Procure o motorista ou a placa com o seu nome, conforme combinado.",
+          "Confirme o destino e, se for o caso, o valor antes de sair.",
+          "Anote o telefone da empresa de transfer."],
+        mao:["Voucher do transfer","Telefone do resort e do motorista"],
+        erros:[
+          "Aceitar convites de pessoas que se oferecem para levar sem estarem credenciadas.",
+          "Não ter o contato do motorista combinado."],
+        errado:[
+          "Não achou o motorista: ligue para a empresa e para o resort.",
+          "Atraso grande: avise o resort sobre a sua chegada."] },
+      { id:"checkin", titulo:"Check-in no resort", quando:"Chegada ao resort",
+        fazer:[
+          "Apresente documento com foto e voucher. A reserva pode estar em nome da empresa: tenha à mão o nome da empresa e do organizador.",
+          "Peça a pulseira e confirme os horários de refeição, de check-out e do transfer da volta.",
+          "Se chegar depois do almoço, pergunte se ainda há refeição disponível.",
+          "Se o quarto ainda não estiver pronto, pergunte se pode deixar a mala e usar as áreas comuns."],
+        mao:["Documento","Voucher","Carteira"],
+        erros:[
+          "Não conferir o que está incluso e descobrir cobranças só no check-out.",
+          "Perder a pulseira."],
+        errado:[
+          "Reserva não localizada: mostre o voucher e o e-mail de confirmação, fale com a recepção e ligue para o organizador na empresa.",
+          "Quarto diferente do reservado: peça a troca com educação."] }
+    ],
+    volta: [
+      { id:"vtransfer", titulo:"Volta: sair do resort", quando:"{VOLTA_DATA}, voo às {VOLTA_SAIDA}",
+        fazer:[
+          "Faça o check-out com folga e confira a conta.",
+          "Confirme o horário do transfer. O voo sai às {VOLTA_SAIDA} de Salvador.",
+          "Chegue ao aeroporto com cerca de 2 horas de antecedência (confirme com a companhia)."],
+        mao:["Documento","Cartão de embarque","Celular carregado"],
+        erros:[
+          "Deixar o transfer para a última hora.",
+          "Esquecer carregadores e itens no quarto: confira antes de sair."],
+        errado:[
+          "Transfer não apareceu: ligue para o resort e para a empresa. Tenha um plano B (carro de aplicativo).",
+          "Voo atrasado: acompanhe o app da {CIA} e o painel."] },
+      { id:"vchegada", titulo:"Chegada em Guarulhos e ida para casa", quando:"Chegada prevista às {VOLTA_HORA}",
+        fazer:[
+          "Desembarque no Terminal 2 e, se despachou mala, retire a bagagem.",
+          "Encontre {CARONA_VOLTA} e siga de carona até {CIDADE_ONIBUS}, onde você dorme na casa do {AMIGO_VOLTA}.",
+          "No dia seguinte ({VOLTA_ONIBUS_DATA}), compre a passagem e pegue o ônibus para {CASA}."],
+        mao:["Documento","Celular carregado","Dinheiro ou cartão para o transporte"],
+        erros:[
+          "Deixar para decidir o transporte depois de pousar.",
+          "Contar com um ônibus que pode já ter saído (veja os horários antes)."],
+        errado:[
+          "Sem transporte à noite: avise quem está esperando e procure hospedagem ou outro horário."] }
+    ],
+    ansiedade: [
+      "Chegue com folga: pressa aumenta a ansiedade.",
+      "Respire devagar: inspire por 4 segundos e solte por 6, repetindo por alguns minutos (principalmente na decolagem e na turbulência).",
+      "Turbulência é desconforto, não perigo: o avião é feito para isso. Mantenha o cinto afivelado.",
+      "Sons e movimentos na decolagem e no pouso (motores, trem de pouso) são normais.",
+      "Leve distrações: fones, série ou livro baixados. Evite ler notícias antes de voar.",
+      "Evite muita cafeína e álcool antes do voo e beba água.",
+      "Avise a tripulação se estiver nervoso: eles estão acostumados e podem ajudar.",
+      "Se a ansiedade for intensa ou recorrente, converse com um profissional de saúde antes de viajar. Não tome remédios sem orientação."
+    ]
+  },
+
+  /* ---- Resort ---- */
+  camposResort: [
+    { id:"rEnd",    rotulo:"Endereço" },
+    { id:"rTel",    rotulo:"Telefone da recepção" },
+    { id:"rIn",     rotulo:"Horário de check-in" },
+    { id:"rOut",    rotulo:"Horário de check-out" },
+    { id:"rRef",    rotulo:"Horários das refeições" },
+    { id:"rOrg",    rotulo:"Organizador na empresa (nome e telefone)" },
+    { id:"rProg",   rotulo:"Programação da confraternização" },
+    { id:"rWifi",   rotulo:"Wi-Fi (rede e senha)" }
+  ],
+  resortSecoes: [
+    { id:"rs1", titulo:"O que esperar de um resort all inclusive", itens:[
+      "Em geral, hospedagem, refeições e bebidas estão incluídas, mas o que exatamente entra varia de resort para resort. Confira no seu voucher.",
+      "Pergunte na chegada: horários de refeição, restaurantes que pedem reserva, bebidas que não estão inclusas e atividades cobradas à parte (spa, passeios, frigobar).",
+      "Guarde comprovantes e confira a conta antes do check-out.",
+      "Seu voo chega em Salvador às {CHEGADA_IDA}: pergunte ao resort até que horas o almoço é servido e leve um lanche leve." ]},
+    { id:"rs2", titulo:"Pulseira", itens:[
+      "A pulseira identifica você como hóspede e costuma ser exigida em restaurantes, bares e áreas de lazer.",
+      "Use o tempo todo e avise a recepção se romper ou for perdida. Não empreste.",
+      "Confirme com o resort as regras sobre a pulseira." ]},
+    { id:"rs3", titulo:"Gorjetas", itens:[
+      "Na maioria dos casos, são opcionais, mas costumam ser apreciadas pela equipe.",
+      "Veja com o resort se existe taxa de serviço ou política própria.",
+      "Leve notas pequenas, separadas em um bolso." ]},
+    { id:"rs4", titulo:"Protetor solar e hidratação", itens:[
+      "Use protetor solar com fator 30 ou mais antes de sair e reaplique a cada 2 horas e depois de nadar ou suar.",
+      "Não esqueça nuca, orelhas, ombros e peito dos pés.",
+      "Evite o sol mais forte, entre 10h e 16h, e use chapéu e óculos.",
+      "Beba água ao longo do dia, intercalando com bebidas alcoólicas.",
+      "Sede intensa, dor de cabeça, tontura ou urina escura são sinais de desidratação. Se persistirem, procure a ajuda do resort." ]},
+    { id:"rs5", titulo:"Cuidados no resort", itens:[
+      "Guarde documentos e objetos de valor no cofre, se houver (confirme com o resort).",
+      "Não deixe pertences sozinhos na espreguiçadeira.",
+      "Respeite as bandeiras e as orientações de segurança na praia e na piscina." ]}
+  ],
+
+  /* ---- Gastos extras (valores em R$, edite no app) ---- */
+  gastos: [
+    "Transporte de {CIDADE_ONIBUS} até Guarulhos",
+    "Transfer Salvador → resort (ida), se não estiver incluso",
+    "Transfer resort → aeroporto (volta), se não estiver incluso",
+    "Ônibus {CIDADE_ONIBUS} → {CASA} na volta",
+    "Bagagem despachada (se precisar)",
+    "Alimentação no caminho (ônibus, aeroporto, voo)",
+    "Passeios",
+    "Bebidas não incluídas",
+    "Lembranças",
+    "Gorjetas",
+    "Imprevistos (reserva)"
+  ]
+};
+
+/* =====================================================================
+   3) ESTADO E PERSISTÊNCIA (localStorage com try/catch)
+   ===================================================================== */
+const CHAVE = "painelViagem.v1";
+const PADRAO = () => ({
+  tema: "auto", aba: "contagem", filtro: "todas",
+  mala:    { feito:{}, removido:{}, editado:{}, onde:{}, extra:[] },
+  tarefas: { feito:{}, removido:{}, editado:{}, extra:[] },
+  campos:  {},
+  gastos:  { valor:{}, removido:{}, extra:[] },
+  agendaExtra: [],   // compromissos que você adicionou
+  agenda:  {},   // status e dia escolhidos na agenda pessoal
+  plano:   {},   // escolhas do "Plano do trajeto"
+  qr:      {}   // imagens de QR/cartão de embarque adicionadas por você
+});
+let semArmazenamento = false;
+let primeiraVez = false;   // nada salvo ainda neste navegador
+
+function carregar(){
+  try{
+    const raw = localStorage.getItem(CHAVE);
+    if(!raw){ primeiraVez = true; return PADRAO(); }
+    const o = JSON.parse(raw), p = PADRAO();
+    return { ...p, ...o,
+      mala:{...p.mala,...o.mala}, tarefas:{...p.tarefas,...o.tarefas},
+      gastos:{...p.gastos,...o.gastos}, campos:{...(o.campos||{})}, qr:{...(o.qr||{})}, plano:{...(o.plano||{})}, agenda:{...(o.agenda||{})}, agendaExtra: Array.isArray(o.agendaExtra) ? o.agendaExtra : [] };
+  }catch(e){ semArmazenamento = primeiraVez = true; return PADRAO(); }
+}
+function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(estado)); }
+  catch(e){ semArmazenamento = true; }
+  $("#aviso-storage").hidden = !semArmazenamento;
+}
+let estado = carregar();
+
+/* Estado só de tela (não é salvo) */
+const ui = { add:{titulo:"",dia:""}, calDia:"", menu:null, editando:null, removendo:null, focoEdicao:false, abertos:new Set(), resetando:false };
+
+/* =====================================================================
+   4) UTILITÁRIOS
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+const novoId = () => "x" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const brl = n => (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+function dataISO(iso){ const [y,m,d] = iso.split("-").map(Number); return new Date(y,m-1,d); }
+function addDias(iso, n){ const d = dataISO(iso); d.setDate(d.getDate()+n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function diasPara(iso){
+  if(!iso) return null;
+  const h = new Date(), h0 = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  return Math.round((dataISO(iso) - h0) / 86400000);
+}
+function fmtDM(iso){ return dataISO(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}); }
+function fmtCurta(iso){
+  if(!iso) return "";
+  return `${dataISO(iso).toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")}, ${fmtDM(iso)}`;
+}
+function fmtLonga(iso){
+  if(!iso) return "";
+  return `${dataISO(iso).toLocaleDateString("pt-BR",{weekday:"long"})}, ${fmtDM(iso)}`;
+}
+
+/* Substitui marcadores como {VOO_DATA} pelos valores do CONFIG */
+/* Sugestão de horário para sair da cidade do ônibus (arredondado para baixo, meia em meia hora) */
+function saidaSugerida(){
+  const [h,m] = CONFIG.voos[0].saida.split(":").map(Number);
+  let t = h*60 + m - CONFIG.antecedenciaAeroportoMin - CONFIG.trajetoAeroportoMin - 30;
+  t = Math.floor(t/30)*30; if(t < 0) t += 1440;
+  return `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+}
+function T(s){
+  const [ida, volta] = CONFIG.voos;
+  const tk = {
+    ONIBUS_DATA: fmtLonga(CONFIG.dataOnibus), VOO_DATA: fmtLonga(CONFIG.dataVoo),
+    VOLTA_DATA: fmtLonga(CONFIG.dataVolta), VOO_HORA: ida.saida, VOLTA_HORA: volta.chegada, VOLTA_SAIDA: volta.saida,
+    RESERVA: CONFIG.codigoReserva, CARONA: CONFIG.carona.quem || "um amigo", SAIDA_SUG: saidaSugerida(), RESORT: CONFIG.resort || "resort", ONIBUS_HORA: CONFIG.onibus.saida, ONIBUS_EMPRESA: CONFIG.onibus.empresa, POLTRONA: CONFIG.onibus.poltrona, PLATAFORMA: CONFIG.onibus.plataforma, ASSENTO: CONFIG.onibus.assento, AMIGO: CONFIG.amigoAnfitriao, CIDADE_ONIBUS: CONFIG.cidadeOnibus,
+    CASA: CONFIG.cidadeCasa, COMPANHIA: CONFIG.companhia, CIA: CONFIG.companhia.split(" ")[0], ORIGEM: CONFIG.onibus.origem,
+    VOO_NUM: ida.numero, CHEGADA_IDA: ida.chegada,
+    CARONA_VOLTA: CONFIG.volta.carona, AMIGO_VOLTA: CONFIG.volta.anfitriao, VOLTA_ONIBUS_DATA: fmtLonga(CONFIG.volta.dataOnibus)
+  };
+    return String(s).replace(/\{(\w+)\}/g, (m,k) => tk[k] !== undefined ? tk[k] : m);
+}
+
+function barra(feitos, total, rotulo){
+  const p = total ? Math.round(feitos/total*100) : 0;
+  return `<div class="barra" role="progressbar" aria-label="${esc(rotulo)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`;
+}
+
+/* =====================================================================
+   5) MODELOS (juntam CONTEUDO + o que você marcou/editou/adicionou)
+   ===================================================================== */
+function modeloMala(){
+  const m = estado.mala;
+  return CONTEUDO.mala.map(cat => {
+    const lista = [];
+    cat.itens.forEach(raw => {
+      const b = typeof raw === "string" ? {t:raw, onde:"mao"} : {onde:"mao", ...raw};
+      const id = cat.id + ":" + slug(b.t);
+      if(m.removido[id]) return;
+      lista.push({ id, t: m.editado[id] ?? T(b.t), onde: m.onde[id] ?? b.onde, feito: !!m.feito[id] });
+    });
+    m.extra.filter(x => x.cat === cat.id).forEach(x => {
+      if(m.removido[x.id]) return;
+      lista.push({ id:x.id, t: m.editado[x.id] ?? x.t, onde: m.onde[x.id] ?? x.onde, feito: !!m.feito[x.id] });
+    });
+    return { ...cat, lista };
+  });
+}
+function modeloTarefas(){
+  const t = estado.tarefas;
+  return CONTEUDO.fases.map(f => {
+    const lista = [];
+    f.tarefas.forEach(raw => {
+      const id = f.id + ":" + slug(raw);
+      if(t.removido[id]) return;
+      lista.push({ id, t: t.editado[id] ?? T(raw), feito: !!t.feito[id] });
+    });
+    t.extra.filter(x => x.fase === f.id).forEach(x => {
+      if(t.removido[x.id]) return;
+      lista.push({ id:x.id, t: t.editado[x.id] ?? x.t, feito: !!t.feito[x.id] });
+    });
+    return { ...f, lista };
+  });
+}
+function modeloGastos(){
+  const g = estado.gastos, lista = [];
+  CONTEUDO.gastos.forEach(n => {
+    const id = "g:" + slug(n);
+    if(!g.removido[id]) lista.push({ id, t:T(n), v:g.valor[id] ?? "" });
+  });
+  g.extra.forEach(x => { if(!g.removido[x.id]) lista.push({ id:x.id, t:x.t, v:g.valor[x.id] ?? "" }); });
+  return lista;
+}
+function totalGastos(){ return modeloGastos().reduce((s,i) => s + (parseFloat(i.v)||0), 0); }
+
+function valorCampo(id, fallback=""){
+  if(id in estado.campos) return estado.campos[id];
+  return CONFIG.campos[id] ?? fallback;
+}
+function valorResort(id){
+  if(id in estado.campos) return estado.campos[id];
+  if(id === "rNome") return CONFIG.resort;
+  if(id === "rCidade") return CONFIG.cidadeResort;
+  return CONFIG.campos[id] ?? "";
+}
+
+/* Agenda pessoal (dentista, barbeiro e o que você adicionar) */
+const STATUS_AGENDA = [["a-marcar","A marcar"],["marcado","Marcado"],["feito","Feito"]];
+const STATUS_EXTRA  = [["marcado","A fazer"],["feito","Feito"]];
+function hojeISO(){ const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`; }
+function diasLista(ini, fim){ const out = []; for(let d = ini; d <= fim; d = addDias(d,1)) out.push(d); return out; }
+function modeloAgenda(){
+  const base = CONFIG.agenda.map(a => { const e = estado.agenda[a.id] || {};
+    return { ...a, status: e.status || a.status || "a-marcar", dia: a.data || e.dia || "" }; });
+  const extras = estado.agendaExtra.map(x => { const e = estado.agenda[x.id] || {};
+    return { id:x.id, titulo:x.titulo, data:"", extra:true, status: e.status || "marcado", dia: e.dia || "" }; });
+  return base.concat(extras);
+}
+function diasJanela(a){
+  if(a.data || !CONFIG.dataVoo) return [];
+  if(a.extra) return diasLista(hojeISO(), addDias(CONFIG.dataVoo, -1));
+  return diasLista(addDias(CONFIG.dataVoo, -4), CONFIG.dataOnibus || CONFIG.dataVoo);
+}
+function renderAgenda(){
+  const dv = diasPara(CONFIG.dataVoo);
+  return `<section class="card"><h2>Antes da viagem</h2>
+    <p class="periodo">Compromissos pessoais. Toque para marcar. Se for na sexta, deixe folga: o ônibus sai às ${esc(CONFIG.onibus.saida)}.</p>
+    ${modeloAgenda().map(a => {
+      const dd = a.dia ? diasPara(a.dia) : null;
+      const atrasado = a.status !== "feito" && dd !== null && dd < 0;
+      const urgente = a.status === "a-marcar" && !a.data && dv !== null && dv > 0 && dv <= 10;
+      const dias = diasJanela(a);
+      const rm = ui.removendo && ui.removendo.esc === "agenda" && ui.removendo.id === a.id;
+      return `<div class="plano ${atrasado ? "alerta" : ""}" role="group" aria-label="${esc(a.titulo)}">
+        <strong>${esc(a.titulo)}${a.data ? " · " + esc(fmtLonga(a.data)) : ""}${atrasado ? '<span class="tag atraso">Atrasado</span>' : ""}${urgente ? '<span class="tag agora">Marcar logo</span>' : ""}</strong>
+        <div class="chips">${(a.extra ? STATUS_EXTRA : STATUS_AGENDA).map(([v,r]) => `<button type="button" class="chip" data-acao="agenda-status" data-id="${a.id}" data-v="${v}" data-fk="ag:${a.id}:${v}" aria-pressed="${a.status===v}">${r}</button>`).join("")}</div>
+        ${dias.length ? `<small>Dia combinado:</small><div class="chips">${dias.map(x => `<button type="button" class="chip" data-acao="agenda-dia" data-id="${a.id}" data-v="${x}" data-fk="ad:${a.id}:${x}" aria-pressed="${a.dia===x}">${esc(fmtCurta(x))}${x === CONFIG.onibus.data ? " · antes do ônibus" : ""}</button>`).join("")}</div>` : ""}
+        ${a.extra ? (rm ? `<div class="acoes"><button class="btn perigo" type="button" data-fk="rm" data-acao="confirmar-remover" data-esc="agenda" data-id="${a.id}">Remover</button><button class="btn sec" type="button" data-acao="cancelar">Cancelar</button></div>`
+                         : `<button class="btn sec" type="button" data-acao="remover" data-esc="agenda" data-id="${a.id}">Remover este compromisso</button>`) : ""}
+      </div>`; }).join("")}
+    <button class="btn bt-qr" type="button" data-acao="add-abrir" data-dia="">＋ Adicionar compromisso</button></section>`;
+}
+
+/* ---------- Calendário até a viagem ---------- */
+function mapaCalendario(){
+  const m = {}; const get = iso => (m[iso] = m[iso] || {viagem:[], ag:[], tarefas:[]});
+  const o = CONFIG.onibus, ida = CONFIG.voos[0];
+  get(o.data).viagem.push(`🚌 Ônibus ${o.empresa} às ${o.saida} (plataforma ${o.plataforma}, poltrona ${o.poltrona})`);
+  diasLista(addDias(o.data,1), addDias(CONFIG.dataVoo,-1)).forEach(d => get(d).viagem.push(`Em ${CONFIG.cidadeOnibus}`));
+  get(CONFIG.dataVoo).viagem.push(`✈️ Voo ${ida.numero} às ${ida.saida} (Guarulhos, Terminal 2)`);
+  modeloAgenda().forEach(a => { if(a.dia) get(a.dia).ag.push(a); });
+  modeloTarefas().forEach(f => f.lista.forEach(i => get(addDias(CONFIG.dataVoo, -(i.ate ?? f.ate))).tarefas.push(i)));
+  return m;
+}
+function renderCalendario(){
+  const dv = diasPara(CONFIG.dataVoo); if(dv === null || dv < 0) return "";
+  const hoje = hojeISO(), fim = CONFIG.dataVoo, m = mapaCalendario();
+  if(!ui.calDia || ui.calDia < hoje || ui.calDia > fim) ui.calDia = hoje;
+  const sel = ui.calDia, vazio = {viagem:[], ag:[], tarefas:[]};
+  const ini = addDias(hoje, -dataISO(hoje).getDay()), fimGrade = addDias(fim, 6 - dataISO(fim).getDay());
+  const meses = [...new Set(diasLista(hoje, fim).map(d => dataISO(d).toLocaleDateString("pt-BR",{month:"long", year:"numeric"})))].join(" / ").replace(/^./, c => c.toUpperCase());
+  const cel = diasLista(ini, fimGrade).map(iso => {
+    const fora = iso < hoje || iso > fim, e = m[iso] || vazio;
+    const agP = e.ag.filter(a => a.status !== "feito").length, tP = e.tarefas.filter(t => !t.feito).length;
+    const ico = iso === CONFIG.onibus.data ? "🚌" : (iso === CONFIG.dataVoo ? "✈️" : "");
+    const pts = (agP ? '<i class="p1"></i>' : "") + (tP ? '<i class="p2"></i>' : "") + (!agP && !tP && (e.ag.length || e.tarefas.length) ? '<i class="p3"></i>' : "");
+    const rot = `${fmtLonga(iso)}${ico ? ", dia de viagem" : ""}: ${agP} ${agP===1?"compromisso":"compromissos"} e ${tP} ${tP===1?"tarefa":"tarefas"} pendentes`;
+    return `<button type="button" class="dia ${iso===hoje?"hoje":""}" data-acao="cal-dia" data-v="${iso}" data-fk="cd:${iso}" aria-pressed="${iso===sel}" aria-label="${esc(rot)}" ${fora?"disabled":""}>
+      ${Number(iso.slice(8))}<span class="mini" aria-hidden="true">${ico}</span><span class="pts" aria-hidden="true">${pts}</span></button>`;
+  }).join("");
+
+  const e = m[sel] || vazio, dd = diasPara(sel);
+  const quando = dd === 0 ? "hoje" : (dd === 1 ? "amanhã" : `em ${dd} dias`);
+  const atrasadas = sel === hoje ? modeloTarefas().flatMap(f => f.lista.filter(i => !i.feito && addDias(CONFIG.dataVoo, -(i.ate ?? f.ate)) < hoje)) : [];
+  const linhaTarefa = i => `<li class="item ${i.feito?"ok":""}"><label class="chk"><input type="checkbox" data-acao="feito" data-esc="tarefa" data-id="${esc(i.id)}" data-fk="cdk:${esc(i.id)}" ${i.feito?"checked":""}><span class="t">${esc(i.t)}</span></label></li>`;
+  const semDia = modeloAgenda().filter(a => !a.dia && a.status !== "feito");
+  const detalhe = `<div class="cal-det" aria-live="polite"><h3>${esc(fmtLonga(sel))} <span class="periodo">(${quando})</span></h3>
+    ${e.viagem.length ? `<h4>Viagem</h4><ul>${e.viagem.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : ""}
+    ${e.ag.length ? `<h4>Compromissos</h4><ul class="lista">${e.ag.map(a => `<li class="item ${a.status==="feito"?"ok":""}"><label class="chk"><input type="checkbox" data-acao="agenda-feito" data-id="${a.id}" data-fk="cda:${a.id}" ${a.status==="feito"?"checked":""}><span class="t">${esc(a.titulo)}${a.status==="a-marcar"?" (a marcar)":""}</span></label></li>`).join("")}</ul>` : ""}
+    ${e.tarefas.length ? `<h4>Tarefas com prazo neste dia</h4><ul class="lista">${e.tarefas.map(linhaTarefa).join("")}</ul>` : ""}
+    ${atrasadas.length ? `<h4>Atrasadas</h4><ul class="lista">${atrasadas.map(linhaTarefa).join("")}</ul>` : ""}
+    ${!e.viagem.length && !e.ag.length && !e.tarefas.length && !atrasadas.length ? `<p class="vazio">Nada marcado para este dia.</p>` : ""}
+    <button class="btn sec bt-qr" type="button" data-acao="add-abrir" data-dia="${sel}">＋ Adicionar neste dia</button></div>`;
+  return `<section class="card"><h2>Calendário até a viagem</h2><div class="cal-mes">${esc(meses)}</div>
+    <div class="cal-sem" aria-hidden="true">${["D","S","T","Q","Q","S","S"].map(x => `<span>${x}</span>`).join("")}</div>
+    <div class="cal" role="group" aria-label="Dias até a viagem">${cel}</div>
+    <div class="cal-leg"><span><i class="p1"></i>Compromisso</span><span><i class="p2"></i>Tarefas</span><span>🚌 ✈️ Viagem</span></div>
+    ${semDia.length ? `<p class="periodo">Ainda sem dia: ${esc(semDia.map(a => a.titulo).join(", "))}.</p>` : ""}
+    ${detalhe}</section>`;
+}
+
+/* ---------- Janela "Adicionar compromisso" ---------- */
+function abrirAdd(dia){ ui.add = { titulo:"", dia: dia || "" }; mostrarAdd(); }
+function mostrarAdd(foco){
+  const dias = diasLista(hojeISO(), addDias(CONFIG.dataVoo, -1));
+  $("#add-corpo").innerHTML = `<h2 id="add-titulo">Adicionar compromisso</h2>
+    <form id="form-add" autocomplete="off">
+      <label class="campo"><span>O que é?</span>
+        <input id="add-txt" type="text" maxlength="80" value="${esc(ui.add.titulo)}" placeholder="Toque numa sugestão ou digite"></label>
+      <div class="chips">${CONTEUDO.sugestoes.map(x => `<button type="button" class="chip peq" data-acao="add-sug" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <p class="periodo" style="margin-top:12px">Qual dia?</p>
+      <div class="chips">${dias.map(x => `<button type="button" class="chip peq" data-acao="add-dia" data-v="${x}" data-fk="adx:${x}" aria-pressed="${ui.add.dia===x}">${esc(fmtCurta(x))}</button>`).join("")}
+        <button type="button" class="chip peq" data-acao="add-dia" data-v="" data-fk="adx:" aria-pressed="${ui.add.dia===""}">Sem dia</button></div>
+      <div class="qr-acoes"><button class="btn" type="submit">Adicionar</button><button class="btn sec" type="button" data-acao="add-fechar">Cancelar</button></div>
+    </form>`;
+  const d = $("#dlg-add"); if(!d.open) d.showModal();
+  if(foco){ const el = document.querySelector(`#add-corpo [data-fk="${foco}"]`); if(el) el.focus(); }
+}
+
+/* Fase atual conforme os dias que faltam */
+function faseAtual(d){
+  if(d === null || d <= 0) return null;
+  if(d > CONTEUDO.fases[0].de) return CONTEUDO.fases[0].id; // ainda antes: a primeira é a "próxima"
+  const f = CONTEUDO.fases.find(f => d <= f.de && d >= f.ate);
+  return f ? f.id : null;
+}
+
+/* =====================================================================
+   6) TELAS
+   ===================================================================== */
+function linhaItem(o){
+  const ed = ui.editando && ui.editando.esc === o.esc && ui.editando.id === o.id;
+  const rm = ui.removendo && ui.removendo.esc === o.esc && ui.removendo.id === o.id;
+  const d = `data-esc="${o.esc}" data-id="${esc(o.id)}"`;
+  if(ed) return `<li class="item edicao">
+    <label class="sr" for="edit-input">Editar item</label>
+    <input id="edit-input" class="txt" type="text" maxlength="140" value="${esc(o.t)}">
+    <div class="acoes"><button class="btn" type="button" data-acao="salvar-edicao" ${d}>Salvar</button>
+    <button class="btn sec" type="button" data-acao="cancelar">Cancelar</button></div></li>`;
+  if(rm) return `<li class="item remover"><span>Remover “${esc(o.t)}”?</span>
+    <div class="acoes"><button class="btn perigo" type="button" data-fk="rm" data-acao="confirmar-remover" ${d}>Remover</button>
+    <button class="btn sec" type="button" data-acao="cancelar">Cancelar</button></div></li>`;
+  const mao = o.onde === "mao";
+  const aberto = ui.menu && ui.menu.esc === o.esc && ui.menu.id === o.id;
+  const marca = o.esc === "mala" ? `<span aria-hidden="true">${mao?"🎒":"🧳"} </span><span class="sr">${mao?"Bagagem de mão: ":"Mala despachada: "}</span>` : "";
+  const menu = aberto ? `<div class="menu">
+    ${o.esc === "mala" ? `<button class="btn sec" type="button" data-acao="onde" ${d} data-fk="on:${esc(o.id)}">${mao?"🧳 Mover para a mala":"🎒 Mover para a mão"}</button>` : ""}
+    <button class="btn sec" type="button" data-acao="editar" ${d}>✏️ Editar</button>
+    <button class="btn sec" type="button" data-acao="remover" ${d}>🗑️ Remover</button></div>` : "";
+  return `<li class="item ${o.feito?"ok":""} ${o.atrasada?"atrasada":""}">
+    <label class="chk"><input type="checkbox" data-acao="feito" ${d} data-fk="ck:${esc(o.id)}" ${o.feito?"checked":""}>
+      <span class="t">${marca}${esc(o.t)}${o.atrasada?'<span class="tag atraso">Atrasada</span>':""}</span></label>
+    <button class="ic" type="button" data-acao="menu" ${d} data-fk="mn:${esc(o.id)}" aria-expanded="${aberto}"
+      aria-label="Opções de: ${esc(o.t)}">⋯</button>${menu}</li>`;
+}
+
+function formAdd(esc_, chave, valor, rotulo){
+  const id = "add-" + chave;
+  return `<form class="novo" data-acao="add" data-esc="${esc_}" data-${esc_==="mala"?"cat":"fase"}="${esc(valor)}">
+    <label class="sr" for="${id}">${esc(rotulo)}</label>
+    <input class="txt" id="${id}" type="text" maxlength="140" placeholder="${esc(rotulo)}" autocomplete="off">
+    <button class="btn" type="submit">Adicionar</button></form>`;
+}
+
+/* ---------- Passagens (ticket) ---------- */
+const ICO = {
+  lua:   `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>`,
+  sol:   `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  aviao: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 13.5 3 11l1-1.5 8 .5 4-5.5 2 .5-2 6 5 .5c1.5.2 1.5 2 0 2.2l-5 .6 2 6-2 .5-4-5.5-8 .5-1-1.5Z" transform="rotate(45 12 12) scale(.9) translate(1.3 1.3)"/></svg>`,
+  onibus:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-3.5M16 21v-3.5"/><circle cx="8" cy="14.2" r=".6"/><circle cx="16" cy="14.2" r=".6"/></svg>`
+};
+function btnQR(id, rot){ return `<button class="btn sec bt-qr" type="button" data-acao="qr" data-qr="${id}">${rot}</button>`; }
+function bilheteVoo(v){
+  const cod = t => (t.match(/\(([A-Z]{3})\)/)||[])[1] || t;
+  const cid = t => t.replace(/\s*\(.*$/,"").replace(/\s*·.*$/,"");
+  const term = t => (t.match(/Terminal \d+/)||[""])[0];
+  const lado = (t, hora, cls) => `<div class="${cls}"><b>${esc(cod(t))}</b><span>${esc(cid(t))}${term(t)?" · T"+term(t).slice(-1):""}</span><em>${esc(hora)}</em></div>`;
+  return `<article class="ticket voo" aria-label="Voo de ${esc(v.rotulo.toLowerCase())}">
+    <div class="t-top"><span>${esc(v.rotulo)} · ${esc(CONFIG.companhia.split(" ")[0])}</span><strong>${esc(v.numero)}</strong></div>
+    <div class="t-rota">${lado(v.origem, v.saida, "")}<div class="meio"><span aria-hidden="true">${ICO.aviao}</span></div>${lado(v.destino, v.chegada, "dir")}</div>
+    <div class="t-corte"></div>
+    <div class="t-info"><div><small>Data</small>${esc(fmtCurta(v.data))}</div><div><small>Reserva</small>${esc(CONFIG.codigoReserva)}</div><div><small>Tarifa</small>${esc(CONFIG.tarifa)}</div></div>${btnQR(v.rotulo==="Ida"?"ida":"volta","Cartão de embarque do voo (QR Code)")}</article>`;
+}
+function bilheteOnibus(){
+  const o = CONFIG.onibus;
+  return `<article class="ticket onibus" aria-label="Ônibus de ida">
+    <div class="t-top"><span>${esc(o.empresa)}</span><strong>Poltrona ${esc(o.poltrona)}</strong></div>
+    <div class="t-rota"><div><b class="cid">${esc(o.origem)}</b><em>${esc(o.saida)}</em></div><div class="meio"><span aria-hidden="true">${ICO.onibus}</span></div>
+      <div class="dir"><b class="cid">${esc(o.destino)}</b><em>${o.chegada ? esc(o.chegada) : "—"}</em></div></div>
+    <div class="t-corte"></div>
+    <div class="t-info"><div><small>Data</small>${esc(fmtCurta(o.data))}</div><div><small>Plataforma</small>${esc(o.plataforma)}</div><div><small>Assento</small>${esc(o.assento)}</div></div>${btnQR("onibus","Abrir QR Code do ônibus")}</article>`;
+}
+function renderBilhetes(){
+  return `<h2 class="sec-t">Suas passagens</h2>
+    <div class="tickets" role="region" aria-label="Passagens. Deslize para o lado para ver todas" tabindex="0">
+      ${bilheteOnibus()}${bilheteVoo(CONFIG.voos[0])}${bilheteVoo(CONFIG.voos[1])}</div>
+    <p class="dica-desliza">Deslize para o lado para ver todas →</p>`;
+}
+
+/* ---------- Aba CONTAGEM ---------- */
+function renderContagem(){
+  const d = diasPara(CONFIG.dataVoo), db = diasPara(CONFIG.dataOnibus);
+  const fases = modeloTarefas();
+  const atual = faseAtual(d);
+  const todas = fases.flatMap(f => f.lista.map(t => ({...t, fase:f})));
+  const prox = todas.find(t => !t.feito);
+  const atrasadas = todas.filter(t => !t.feito && d !== null && d < t.fase.ate);
+
+  let hero;
+  if(d === null) hero = `<div class="rot">Defina a data do voo em <code>CONFIG.dataVoo</code>.</div>`;
+  else if(d > 0) hero = `<div class="big">${d}</div><div class="rot">${d===1?"dia":"dias"} para o voo</div>`;
+  else if(d === 0) hero = `<div class="big">Hoje!</div><div class="rot">É o dia do voo. Abra a aba “Dia do voo”.</div>`;
+  else hero = `<div class="rot">O voo de ida já aconteceu. Aproveite a viagem!</div>`;
+  const ida = CONFIG.voos[0];
+  let ponta = (CONFIG.resort ? `<strong>${esc(CONFIG.resort)}</strong><br>` : "") + `Voo ${ida.numero} · ${fmtLonga(ida.data)} · ${ida.saida}`;
+  if(db !== null && db > 0) ponta += `<br>Ônibus em ${db} ${db===1?"dia":"dias"} (${fmtLonga(CONFIG.dataOnibus)})`;
+  else if(db === 0) ponta += `<br>O ônibus é hoje!`;
+
+  const dBus = db, o = CONFIG.onibus;
+  const nos = [
+    { n:o.origem,   sub:`${fmtDM(o.data)} · ${o.saida}`, feito: db !== null && db < 0 },
+    { n:CONFIG.cidadeOnibusCurta || CONFIG.cidadeOnibus, sub:`${fmtDM(o.data)} a ${fmtDM(CONFIG.dataVoo)}`, feito: d !== null && d <= 0 },
+    { n:"Guarulhos", sub:`${fmtDM(ida.data)} · ${ida.saida}`, feito: d !== null && d < 0 },
+    { n:"Salvador",  sub:`${fmtDM(ida.data)} · ${ida.chegada}`, feito: d !== null && d < 0 }
+  ];
+  const iAtual = nos.findIndex(x => !x.feito);
+  const rota = `<ol class="rota" aria-label="Rota da viagem de ida">${nos.map((x,k) =>
+    `<li class="${x.feito?"feito":""} ${k===iAtual?"agora":""}"><span class="pt"></span><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></li>`).join("")}</ol>`;
+  const pendAg = modeloAgenda().filter(a => a.status !== "feito");
+  const agendaBox = pendAg.length ? `<div class="prox"><strong>📅 Antes da viagem:</strong> ${esc(pendAg.map(a => a.titulo + ": " + (a.dia ? fmtCurta(a.dia) : (a.status === "a-marcar" ? "a marcar" : "sem dia"))).join(" · "))}</div>` : "";
+  const heroHtml = `<section class="card hero" aria-live="polite">${CONFIG.tipoViagem ? `<div class="selo">${esc(CONFIG.tipoViagem)}</div>` : ""}${hero}<div class="peq">${ponta}</div>${rota}
+    ${prox ? `<div class="prox"><strong>Próxima tarefa:</strong> ${esc(prox.t)}</div>` : `<div class="prox">Todas as tarefas feitas! 🎉</div>`}
+    ${agendaBox}
+    ${atrasadas.length ? `<div class="prox"><strong>${atrasadas.length} ${atrasadas.length===1?"tarefa atrasada":"tarefas atrasadas"}</strong>: veja na linha do tempo abaixo.</div>` : ""}</section>`;
+
+  const avisos = `<details class="sanfona" data-k="avisos" ${ui.abertos.has("avisos")?"open":""}>
+    <summary><span>⚠️ ${CONTEUDO.avisos.length} pontos de atenção<span class="quando-s">Toque para ler antes de viajar</span></span></summary>
+    <div class="corpo">${CONTEUDO.avisos.map(a => `<div class="aviso"><strong>${esc(T(a.titulo))}</strong>${esc(T(a.texto))}</div>`).join("")}</div></details>`;
+
+  const rot = CONTEUDO.roteiro().map(r => `<li><span class="quando">${r.data ? esc(fmtLonga(r.data)) : "Depois"}</span><br>
+    <strong>${esc(T(r.titulo))}</strong><div class="det">${esc(T(r.det))}</div></li>`).join("");
+  const roteiro = `<section class="card"><h2>Seu roteiro</h2><ul class="roteiro">${rot}</ul></section>`;
+
+  const plano = `<section class="card"><h2>Plano do trajeto</h2>
+    <p class="periodo">Toque para marcar. Não precisa digitar nada.</p>
+    ${CONTEUDO.plano.map(it => { const sel = estado.plano[it.id] ?? it.padrao; return `<div class="plano" role="group" aria-label="${esc(T(it.titulo))}">
+      <strong>${esc(T(it.titulo))}</strong>
+      <div class="chips">${it.opcoes.map((o,k) => `<button type="button" class="chip" data-acao="plano" data-id="${it.id}" data-k="${k}" data-fk="pl:${it.id}:${k}" aria-pressed="${sel===k}">${esc(T(o))}</button>`).join("")}</div>
+      <small>${esc(T(it.dica))}</small></div>`; }).join("")}</section>`;
+
+  const timeline = fases.map((f, idx) => {
+    const feitos = f.lista.filter(i => i.feito).length;
+    const periodo = CONFIG.dataVoo ? (f.de===f.ate ? fmtDM(addDias(CONFIG.dataVoo,-f.de)) : `${fmtDM(addDias(CONFIG.dataVoo,-f.de))} a ${fmtDM(addDias(CONFIG.dataVoo,-f.ate))}`) : "";
+    const cls = atual === f.id ? "atual" : (d !== null && d < f.ate ? "passada" : "");
+    const tag = atual === f.id ? (d > CONTEUDO.fases[0].de ? '<span class="tag agora">Próxima fase</span>' : '<span class="tag agora">Você está aqui</span>') : "";
+    return `<section class="card fase ${cls}" aria-labelledby="h-${f.id}">
+      <div class="cab"><h3 id="h-${f.id}"><span class="num" aria-hidden="true">${idx+1}</span><span>${esc(f.titulo)} ${tag}</span></h3><span class="n">${feitos}/${f.lista.length}</span></div>
+      <div class="periodo">${esc(periodo)}</div>${barra(feitos, f.lista.length, "Progresso da fase " + f.titulo)}
+      <ul class="lista">${f.lista.map(i => linhaItem({esc:"tarefa", id:i.id, t:i.t, feito:i.feito,
+        atrasada: !i.feito && d !== null && d < f.ate})).join("")}</ul>
+      ${formAdd("tarefa", f.id, f.id, "Nova tarefa nesta fase")}</section>`;
+  }).join("");
+
+  return heroHtml + renderAgenda() + renderCalendario() + renderBilhetes() + avisos + roteiro + plano + `<h2 class="sec-t">Linha do tempo</h2>` + timeline;
+}
+
+/* ---------- Aba MALA ---------- */
+function renderMala(){
+  const cats = modeloMala();
+  const todos = cats.flatMap(c => c.lista);
+  const feitos = todos.filter(i => i.feito).length;
+  const nMao = todos.filter(i => i.onde==="mao").length, nDesp = todos.length - nMao;
+  const f = estado.filtro;
+  const filtro = (id, rot) => `<button type="button" data-acao="filtro" data-v="${id}" aria-pressed="${f===id}">${rot}</button>`;
+
+  const topo = `<section class="card">
+    <div class="cab"><h2>Progresso da mala</h2><span class="n">${feitos}/${todos.length}</span></div>
+    ${barra(feitos, todos.length, "Progresso geral da mala")}
+    <div class="filtros" role="group" aria-label="Filtrar por local">
+      ${filtro("todas","Todas ("+todos.length+")")}${filtro("mao","🎒 Mão ("+nMao+")")}${filtro("desp","🧳 Despachada ("+nDesp+")")}
+    </div>
+    <div class="aviso">Sua tarifa é LIGHT: o recibo mostra 0 bagagens despachadas. Por isso, tudo começa como bagagem de mão. Confirme medidas, peso e custo de despacho com a sua companhia aérea.</div>
+    <p class="periodo">Toque no ⋯ de um item para movê-lo entre mão e despachada, editar ou remover.</p></section>`;
+
+  const corpo = cats.map(c => {
+    const feit = c.lista.filter(i => i.feito).length;
+    const vis = c.lista.filter(i => f==="todas" || i.onde===f);
+    if(f !== "todas" && !vis.length) return "";
+    return `<section class="card" aria-labelledby="h-${c.id}">
+      <div class="cab"><h3 id="h-${c.id}">${esc(c.nome)}</h3><span class="n">${feit}/${c.lista.length}</span></div>
+      ${barra(feit, c.lista.length, "Progresso de " + c.nome)}
+      <ul class="lista">${vis.map(i => linhaItem({esc:"mala", id:i.id, t:i.t, feito:i.feito, onde:i.onde})).join("")}</ul>
+      ${formAdd("mala", c.id, c.id, "Novo item em " + c.nome)}</section>`;
+  }).join("");
+  return topo + corpo;
+}
+
+/* ---------- Aba GUIA ---------- */
+function lista(arr){ return `<ul>${arr.map(x => `<li>${esc(T(x))}</li>`).join("")}</ul>`; }
+function etapa(e, n){
+  const k = "g:" + e.id;
+  return `<details class="sanfona" data-k="${k}" ${ui.abertos.has(k)?"open":""}>
+    <summary><span class="num" aria-hidden="true">${n}</span><span>${esc(T(e.titulo))}<span class="quando-s">${esc(T(e.quando))}</span></span></summary>
+    <div class="corpo">
+      <h4>O que fazer</h4>${lista(e.fazer)}
+      <div class="mao"><h4>O que levar à mão</h4>${lista(e.mao)}</div>
+      <h4>Erros comuns de quem viaja pouco</h4>${lista(e.erros)}
+      <div class="errado"><h4>Se algo der errado</h4>${lista(e.errado)}</div>
+    </div></details>`;
+}
+function renderGuia(){
+  const [ida, volta] = CONFIG.voos, g = CONTEUDO.guia;
+  const resumo = `<h2 class="sec-t" style="margin-top:20px">Suas passagens</h2><div class="tickets" style="margin-bottom:0" role="region" aria-label="Passagens" tabindex="0">${bilheteOnibus()}${bilheteVoo(ida)}</div>
+    <p class="periodo" style="margin:0 4px 6px">Os horários podem mudar. Confira sempre no app ou site da sua companhia aérea.</p>`;
+  let n = 0;
+  return resumo
+    + `<h3 class="grupo">Antes do voo</h3>` + g.antes.map(e => etapa(e, ++n)).join("")
+    + `<h3 class="grupo">Dia do voo, passo a passo</h3>` + g.voo.map(e => etapa(e, ++n)).join("")
+    + `<h3 class="grupo">Dia da volta (${esc(fmtLonga(volta.data))})</h3>` + g.volta.map(e => etapa(e, ++n)).join("")
+    + `<details class="sanfona" data-k="g:ansiedade" ${ui.abertos.has("g:ansiedade")?"open":""}>
+        <summary><span class="num" aria-hidden="true">💙</span><span>Dicas para quem tem medo ou ansiedade de voar</span></summary>
+        <div class="corpo">${lista(g.ansiedade)}</div></details>`;
+}
+
+/* ---------- Aba RESORT ---------- */
+function renderResort(){
+  const campos = `<section class="card"><h2>${esc(CONFIG.resort || "Meu resort")}</h2>
+    <p class="periodo">${esc(CONFIG.cidadeResort)}</p>
+    ${CONFIG.resortSite ? `<p><a href="${esc(CONFIG.resortSite)}" target="_blank" rel="noopener noreferrer">Site oficial do resort (precisa de internet)</a></p>` : ""}
+    <p class="periodo">A empresa cuida da reserva e dos seus dados. Se quiser guardar algo (telefone, Wi-Fi, horários), use as anotações opcionais abaixo.</p></section>
+    <details class="sanfona" data-k="r:dados" ${ui.abertos.has("r:dados")?"open":""}><summary>Anotações opcionais do resort</summary>
+    <div class="corpo">${CONTEUDO.camposResort.map(c => `<label class="campo"><span>${esc(c.rotulo)}</span>
+      <input type="text" data-campo="${c.id}" value="${esc(valorResort(c.id))}" maxlength="200" autocomplete="off"></label>`).join("")}</div></details>`;
+  const secoes = CONTEUDO.resortSecoes.map(s => {
+    const k = "r:" + s.id;
+    return `<details class="sanfona" data-k="${k}" ${ui.abertos.has(k)?"open":""}><summary>${esc(s.titulo)}</summary>
+      <div class="corpo">${lista(s.itens)}</div></details>`;
+  }).join("");
+
+  const gastos = modeloGastos();
+  const linhas = gastos.map(g => {
+    const rm = ui.removendo && ui.removendo.esc === "gasto" && ui.removendo.id === g.id;
+    if(rm) return `<div class="gasto"><span class="nome">Remover “${esc(g.t)}”?</span>
+      <button class="btn perigo" type="button" data-fk="rm" data-acao="confirmar-remover" data-esc="gasto" data-id="${esc(g.id)}">Remover</button>
+      <button class="btn sec" type="button" data-acao="cancelar">Não</button></div>`;
+    return `<div class="gasto"><label class="nome" for="v-${esc(g.id)}">${esc(g.t)}</label>
+      <input id="v-${esc(g.id)}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$ 0,00" data-gasto="${esc(g.id)}" value="${esc(g.v)}">
+      <button class="ic" type="button" data-acao="remover" data-esc="gasto" data-id="${esc(g.id)}" aria-label="Remover: ${esc(g.t)}">🗑️</button></div>`;
+  }).join("");
+  const gastosCard = `<section class="card"><h2>Gastos extras (estimativa)</h2>
+    <p class="periodo">O essencial já está pago pela empresa. Use só para gastos opcionais ou pessoais.</p>
+    <p class="periodo">Digite quanto pretende gastar em cada item. O total é somado automaticamente.</p>
+    ${linhas}<div class="total"><span>Total estimado</span><span id="gasto-total">${brl(totalGastos())}</span></div>
+    <form class="novo" data-acao="add-gasto"><label class="sr" for="add-gasto">Novo gasto</label>
+      <input class="txt" id="add-gasto" type="text" maxlength="100" placeholder="Novo gasto" autocomplete="off">
+      <button class="btn" type="submit">Adicionar</button></form></section>`;
+
+  const reset = `<section class="card"><h3>Começar do zero</h3>
+    <p class="periodo">Apaga marcações, itens adicionados e anotações salvos neste aparelho.</p>
+    ${ui.resetando
+      ? `<div class="acoes"><button class="btn perigo" type="button" data-acao="reset-ok">Sim, apagar tudo</button><button class="btn sec" type="button" data-acao="cancelar">Cancelar</button></div>`
+      : `<button class="btn sec" type="button" data-acao="reset">Limpar tudo</button>`}</section>`;
+  return campos + `<h3 class="grupo">No resort</h3>` + secoes + gastosCard + reset
+    + `<p class="rodape">Boa viagem, ${esc(CONFIG.viajante)}! 🌴</p>`;
+}
+
+/* =====================================================================
+   7) RENDER GERAL + ABAS
+   ===================================================================== */
+const ICONES = {
+  contagem:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  mala:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+  guia:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-1.7l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.3l-8 5v1.7l8-2.2V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-4.7z"/></svg>',
+  resort:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/></svg>'
+};
+const ABAS = [
+  { id:"contagem", rot:"Contagem", ico:ICONES.contagem, fn:renderContagem },
+  { id:"mala",     rot:"Mala",     ico:ICONES.mala, fn:renderMala },
+  { id:"guia",     rot:"Dia do voo", ico:ICONES.guia, fn:renderGuia },
+  { id:"resort",   rot:"Resort",   ico:ICONES.resort, fn:renderResort }
+];
+
+function temaEfetivo(){
+  if(estado.tema === "claro" || estado.tema === "escuro") return estado.tema;
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+}
+function aplicarTema(){
+  if(estado.tema === "auto") document.documentElement.removeAttribute("data-tema");
+  else document.documentElement.setAttribute("data-tema", estado.tema);
+  const escuro = temaEfetivo() === "escuro";
+  $("#btn-tema").innerHTML = escuro ? ICO.sol : ICO.lua;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = escuro ? "#08303f" : "#0a4a66";
+}
+function atualizarTopo(){
+  $("#titulo").textContent = CONFIG.tituloViagem || "Painel da Viagem";
+  document.title = (CONFIG.tituloViagem || "Painel da Viagem") + " – Bahia";
+  $("#sub").textContent = [CONFIG.tipoViagem, CONFIG.dataVoo ? fmtLonga(CONFIG.dataVoo) : ""].filter(Boolean).join(" · ");
+}
+function montarAbas(){
+  $("#abas").innerHTML = ABAS.map(a => `<button class="aba" role="tab" id="tab-${a.id}" data-acao="aba" data-v="${a.id}"
+    aria-selected="false" aria-controls="painel" tabindex="-1" type="button">${a.ico}<span>${a.rot}</span></button>`).join("");
+}
+function render(){
+  const ativo = document.activeElement;
+  const fk = ativo && ativo.dataset ? ativo.dataset.fk : null;
+  const aba = ABAS.find(a => a.id === estado.aba) || ABAS[0];
+  $("#painel").innerHTML = aba.fn();
+  $("#painel").setAttribute("aria-labelledby", "tab-" + aba.id);
+  ABAS.forEach(a => { const b = $("#tab-" + a.id); const sel = a.id === aba.id;
+    b.setAttribute("aria-selected", sel); b.tabIndex = sel ? 0 : -1; });
+  atualizarTopo();
+  if(ui.focoEdicao){ const i = $("#edit-input"); if(i){ i.focus(); i.select(); } ui.focoEdicao = false; }
+  else if(fk){ const el = document.querySelector(`[data-fk="${fk.replace(/"/g,'\\"')}"]`); if(el) el.focus(); }
+}
+function irParaAba(id, foco){
+  estado.aba = id; ui.menu = ui.editando = ui.removendo = null; ui.resetando = false;
+  salvar(); render(); window.scrollTo(0,0);
+  if(foco) $("#tab-" + id).focus();
+}
+
+/* ---------- QR Codes (janela de tela cheia) ---------- */
+function infoQR(id){
+  const o = CONFIG.onibus, [ida, volta] = CONFIG.voos;
+  return {
+    onibus:{ titulo:"QR Code do ônibus", det:`${o.empresa} · ${fmtCurta(o.data)}, ${o.saida} · poltrona ${o.poltrona} · plataforma ${o.plataforma}`, padrao:QR_ONIBUS, codigo:o.codigo },
+    ida:   { titulo:`Cartão de embarque · ida (${ida.numero})`,   det:`${fmtCurta(ida.data)}, ${ida.saida} · reserva ${CONFIG.codigoReserva}`, padrao:null },
+    volta: { titulo:`Cartão de embarque · volta (${volta.numero})`, det:`${fmtCurta(volta.data)}, ${volta.saida} · reserva ${CONFIG.codigoReserva}`, padrao:null }
+  }[id];
+}
+function mostrarQR(id){
+  const q = infoQR(id), img = estado.qr[id] || q.padrao, ehPadrao = !estado.qr[id] && !!q.padrao;
+  const dica = id === "onibus" ? "Aumente o brilho da tela e aproxime o QR Code do leitor."
+    : "Depois do check-in online, tire um print do cartão de embarque (ou salve a imagem) e adicione aqui para abrir sem internet. Os PDFs da reserva e do recibo não trazem QR Code.";
+  $("#qr-corpo").innerHTML = `<h2 id="qr-titulo">${esc(q.titulo)}</h2><p class="periodo">${esc(q.det)}</p>
+    ${img ? `<div class="qr-moldura"><img class="${ehPadrao?"pix":""}" src="${esc(img)}" alt="${esc(q.titulo)}"></div>` : ""}
+    ${img && q.codigo ? `<div class="qr-cod">${esc(q.codigo)}</div>` : ""}
+    <p class="periodo">${esc(dica)}</p>
+    <div class="qr-acoes">
+      <button class="btn" type="button" data-acao="qr-fechar">Fechar</button>
+      <button class="btn sec" type="button" data-acao="qr-trocar" data-qr="${id}">${img ? "Trocar imagem" : "Adicionar imagem"}</button>
+      ${estado.qr[id] ? `<button class="btn sec" type="button" data-acao="qr-remover" data-qr="${id}">${q.padrao ? "Voltar ao original" : "Remover"}</button>` : ""}
+    </div>`;
+  const d = $("#dlg-qr"); if(!d.open) d.showModal();
+}
+function lerImagem(file, cb){
+  const r = new FileReader();
+  r.onload = () => { const im = new Image();
+    im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL("image/jpeg", .92)); };
+    im.src = r.result; };
+  r.readAsDataURL(file);
+}
+
+/* =====================================================================
+   8) EVENTOS (delegação)
+   ===================================================================== */
+function bloco(esc_){ return esc_ === "mala" ? estado.mala : estado.tarefas; }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-acao]");
+  if(!el || el.tagName === "FORM" || el.type === "checkbox") return;
+  const a = el.dataset.acao, esc_ = el.dataset.esc, id = el.dataset.id;
+  switch(a){
+    case "aba": irParaAba(el.dataset.v); return;
+    case "qr": mostrarQR(el.dataset.qr); return;
+    case "qr-fechar": $("#dlg-qr").close(); return;
+    case "qr-trocar": ui.qrAlvo = el.dataset.qr; $("#arq-qr").click(); return;
+    case "qr-remover": delete estado.qr[el.dataset.qr]; salvar(); mostrarQR(el.dataset.qr); return;
+    case "cal-dia": ui.calDia = el.dataset.v; render(); return;
+    case "add-abrir": abrirAdd(el.dataset.dia); return;
+    case "add-fechar": $("#dlg-add").close(); return;
+    case "add-sug": ui.add.titulo = el.dataset.v; mostrarAdd("adx:" + ui.add.dia); const ti = $("#add-txt"); if(ti){ ti.focus(); } return;
+    case "add-dia": ui.add.dia = el.dataset.v; mostrarAdd("adx:" + el.dataset.v); return;
+    case "agenda-status": estado.agenda[id] = { ...(estado.agenda[id] || {}), status: el.dataset.v }; salvar(); render(); return;
+    case "agenda-dia": { const atual = estado.agenda[id] || {}; estado.agenda[id] = { ...atual, dia: atual.dia === el.dataset.v ? "" : el.dataset.v }; salvar(); render(); return; }
+    case "plano": estado.plano[id] = Number(el.dataset.k); salvar(); render(); return;
+    case "tema": estado.tema = temaEfetivo() === "escuro" ? "claro" : "escuro"; aplicarTema(); salvar(); return;
+    case "filtro": estado.filtro = el.dataset.v; salvar(); render(); return;
+    case "onde": { const m = estado.mala; const atual = modeloMala().flatMap(c => c.lista).find(i => i.id === id);
+      m.onde[id] = atual && atual.onde === "mao" ? "desp" : "mao"; salvar(); render(); return; }
+    case "menu": ui.menu = (ui.menu && ui.menu.esc === esc_ && ui.menu.id === id) ? null : {esc:esc_, id}; render(); return;
+    case "editar": ui.menu = null; ui.editando = {esc:esc_, id}; ui.removendo = null; ui.focoEdicao = true; render(); return;
+    case "salvar-edicao": { const v = $("#edit-input").value.trim();
+      if(v){ bloco(esc_).editado[id] = v; salvar(); }
+      ui.editando = null; render(); return; }
+    case "remover": if(esc_ !== "gasto") ui.menu = null; ui.removendo = {esc:esc_, id}; ui.editando = null; render(); return;
+    case "confirmar-remover":
+      if(esc_ === "gasto") estado.gastos.removido[id] = true;
+      else if(esc_ === "agenda"){ estado.agendaExtra = estado.agendaExtra.filter(x => x.id !== id); delete estado.agenda[id]; }
+      else bloco(esc_).removido[id] = true;
+      ui.removendo = null; salvar(); render(); return;
+    case "cancelar": ui.editando = ui.removendo = null; ui.resetando = false; render(); return;
+    case "reset": ui.resetando = true; render(); return;
+    case "reset-ok":
+      try{ localStorage.removeItem(CHAVE); }catch(err){}
+      estado = PADRAO(); ui.resetando = false; aplicarTema(); render(); return;
+  }
+});
+
+$("#arq-qr").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f || !ui.qrAlvo) return;
+  const alvo = ui.qrAlvo;
+  lerImagem(f, url => { estado.qr[alvo] = url; salvar(); mostrarQR(alvo); });
+  e.target.value = "";
+});
+$("#dlg-qr").addEventListener("click", e => { if(e.target === e.currentTarget) e.currentTarget.close(); });
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if(el.dataset && el.dataset.acao === "feito"){
+    bloco(el.dataset.esc).feito[el.dataset.id] = el.checked; salvar(); render();
+  } else if(el.dataset && el.dataset.acao === "agenda-feito"){
+    estado.agenda[el.dataset.id] = { ...(estado.agenda[el.dataset.id] || {}), status: el.checked ? "feito" : "marcado" }; salvar(); render();
+  }
+});
+
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-acao]"); if(!f) return;
+  e.preventDefault();
+  const inp = f.querySelector("input"), v = inp.value.trim(); if(!v) return;
+  if(f.dataset.acao === "add"){
+    if(f.dataset.esc === "mala") estado.mala.extra.push({id:novoId(), cat:f.dataset.cat, t:v, onde:"mao"});
+    else estado.tarefas.extra.push({id:novoId(), fase:f.dataset.fase, t:v});
+  } else if(f.dataset.acao === "add-gasto"){
+    estado.gastos.extra.push({id:novoId(), t:v});
+  }
+  salvar(); render();
+  const novo = document.getElementById(inp.id); if(novo) novo.focus();
+});
+
+document.addEventListener("input", e => {
+  const el = e.target;
+  if(el.id === "add-txt"){ ui.add.titulo = el.value; return; }
+  if(el.dataset.campo){ estado.campos[el.dataset.campo] = el.value; salvar(); }
+  if(el.dataset.gasto){ estado.gastos.valor[el.dataset.gasto] = el.value; salvar();
+    $("#gasto-total").textContent = brl(totalGastos()); }
+});
+
+document.addEventListener("submit", e => {
+  if(e.target.id !== "form-add") return;
+  e.preventDefault();
+  const titulo = $("#add-txt").value.trim();
+  if(!titulo){ $("#add-txt").focus(); return; }
+  const id = novoId();
+  estado.agendaExtra.push({ id, titulo });
+  estado.agenda[id] = { status:"marcado", dia: ui.add.dia || "" };
+  if(ui.add.dia) ui.calDia = ui.add.dia;
+  salvar(); $("#dlg-add").close(); render();
+});
+$("#dlg-add").addEventListener("click", e => { if(e.target === e.currentTarget) e.currentTarget.close(); });
+
+document.addEventListener("keydown", e => {
+  if(e.target.id === "edit-input"){
+    if(e.key === "Enter"){ e.preventDefault(); const b = document.querySelector('[data-acao="salvar-edicao"]'); if(b) b.click(); }
+    if(e.key === "Escape"){ ui.editando = null; render(); }
+  }
+  if(e.target.matches(".aba") && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+    const i = ABAS.findIndex(a => a.id === estado.aba), d = e.key === "ArrowRight" ? 1 : -1;
+    irParaAba(ABAS[(i + d + ABAS.length) % ABAS.length].id, true);
+  }
+});
+
+/* Guarda quais sanfonas estão abertas (o evento "toggle" não borbulha) */
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if(d.matches && d.matches("details[data-k]")){ d.open ? ui.abertos.add(d.dataset.k) : ui.abertos.delete(d.dataset.k); }
+}, true);
+
+/* =====================================================================
+   9) INÍCIO
+   ===================================================================== */
+/* Com os dados de exemplo, a página abre com parte das tarefas e da mala já marcada, para o progresso aparecer. */
+function comecoDeExemplo(){
+  const d = diasPara(CONFIG.dataVoo);
+  CONTEUDO.fases.forEach(f => f.tarefas.forEach((t,i) => {
+    if(d < f.ate || (d <= f.de && i < 5)) estado.tarefas.feito[f.id + ":" + slug(t)] = true; }));
+  CONTEUDO.mala.forEach((c,k) => c.itens.forEach((t,i) => {
+    if(i < 5 - k) estado.mala.feito[c.id + ":" + slug(typeof t === "string" ? t : t.t)] = true; }));
+}
+if(!MEUS && primeiraVez) comecoDeExemplo();
+$("#aviso-exemplo").hidden = !!MEUS;
+
+montarAbas();
+aplicarTema();
+render();
+$("#aviso-storage").hidden = !semArmazenamento;
+if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", aplicarTema);
+</script>
+</body>
+</html>
